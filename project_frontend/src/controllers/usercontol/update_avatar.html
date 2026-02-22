@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>update-coverimage</title>
+    <style>
+
+    </style>
+</head>
+
+<body>
+    <div class="update-avatarimage">
+        <h2>Update the avatar image</h2>
+        <form action="" id="update-avatarimage-form">
+            <table style="border-spacing:15px">
+                <tr>
+                    <!-- yaha pe user.route ka update_cover_imgae me likha coveri
+                       image ki same speeling likhana yahape tabhi yaha se file waha pe zaegi 
+                       phir waha se cloudinary pe -->
+                    <td><label for="avatar">Select Avatar image:</label></td>
+                    <td><input type="file" name="avatar" id="avatar"></td>
+                </tr>
+            </table>
+            <button type="submit">Upload</button>
+        </form>
+    </div>
+    <script type="module">
+        const update_avatarimage_form = document.getElementById('update-avatarimage-form');
+        update_avatarimage_form.addEventListener('submit', async (e) => {
+            e.preventDefault()
+            const avatarimage = document.getElementById('avatar').files[0];
+            var formdata = new FormData()
+            formdata.append('avatar', avatarimage)
+       
+
+        try {
+            var response = await fetch('https://localhost:8002/api/v1/users/update-avatar', {
+                method: "POST",
+                body: formdata,
+                credentials:"include"
+            })
+        } catch (error) {
+            throw new Error(`${error?.message} :Something went wrong while fetching the api of updatecoverimage
+            from frontend`)
+        }
+
+        const data = await response.json()
+        if (data.statuscode !== 200) {
+            throw new Error(`${data.error}`)
+        }
+        else if (data.statuscode === 200) {
+            console.log("coverimage updated successfully ")
+            const dialog = document.createElement('div')
+            const p = document.createElement('p')
+            p.textContent = "updating avatar please wait"
+            dialog.appendChild(p);
+            dialog.style.position = "fixed"
+            dialog.style.top = "50%"
+            dialog.style.left = "50%"
+            dialog.style.transform = 'translate(-50%,-50%)';
+            dialog.style.background = "white";
+            dialog.style.padding = "10px 20px";
+            dialog.style.border = "1px solid black";
+            // dialog.style.border-radius = "1px solid black";
+            dialog.style.borderRadius = "10px ";
+            //    jis CSS property me box-shadow,border-radius ho
+            //wah pe - hataker dono ko jod do or nect word ka
+            // pehla letter capital kerdo
+            // dialog.style.box-shadow="0 0 10px rgba(1, 1, 1, 0.2)";
+            dialog.style.boxShadow = "0 0 10px rgba(1, 1, 1, 0.2)";
+
+            document.body.appendChild(dialog)
+
+            setTimeout(() => {
+                dialog.remove()
+                window.location.href = '/src/controllers/usercontol/update_avatar.html'
+
+            }, 2000);
+
+        }
+    })
+
+    </script>
+</body>
+
+</html>

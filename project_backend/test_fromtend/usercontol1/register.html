@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/src/css/registerstyle.css">
+    <title>Register</title>
+</head>
+
+<body>
+
+    <div class="register-form">
+        <h2>Register</h2>
+        <form action="" id="register-form">
+           <table style="border-spacing: 20px;">
+            <tr>
+                <td><label for="fullname">FullName:</label></td>
+                <td><input type="text" id="fullname" name="fullname"></td>
+            </tr>
+           
+            <tr>
+                <td><label for="email">Email:</label></td>
+                <td><input type="email" id="email" name="email"></td>
+
+            </tr>
+            <tr>
+                <td><label for="username">Username:</label></td>
+                <td> <input type="username" id="username" name="username"></td>
+
+            </tr>
+            <tr>
+                <td> <label for="password">Password:</label></td>
+                <td><input type="password" id="password" name="password"></td>
+
+            </tr>
+
+            <tr>
+        
+                <td> <label for="avatar">Avatar:</label></td>
+                <td> <input type="file" id="avatar" name="avatar"></td>
+
+            </tr>
+
+            <tr>
+                <td><label for="coverimage">coverimage:</label></td>
+                <td><input type="file" id="coverimage" name="coverimage"></td>
+            </tr>
+           </table>
+           <button type="submit">submit</button>
+           <p><a href="/src/controllers/usercontol/login.html">Already registered? login here..</a></p>
+        </form>
+       
+    </div>
+    <script src="/src/javascript/usercontrol/register.js" type="module" defer >
+        
+    </script>
+
+</body>
+
+</html>

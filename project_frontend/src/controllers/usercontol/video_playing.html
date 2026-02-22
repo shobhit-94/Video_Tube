@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .video-player {
+            position: relative;
+            width: 1144px;
+            /* transform: translateY(100px); */
+            /* top: 100px; */
+            /* margin-top: 100px; */
+            /* left: 00px; */
+            /* height: 520px; */
+            /* Set a fixed height */
+            /* margin: 40px auto; */
+            height: 681px;
+            background-color: #f0f0f0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Styles for video */
+
+
+        /* Styles for buttons and controls */
+        .control-button {
+            position: relative;
+            background-color: #333;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .control-button:hover {
+            background-color: #444;
+        }
+
+        /* Styles for progress bar */
+        .progress-bar {
+            position: relative;
+            width: 100%;
+            height: 5px;
+            /* top: 10px; */
+            /* left: 10px; */
+            background-color: #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar value {
+            background-color: #4CAF50;
+            height: 5px;
+            border-radius: 5px;
+        }
+
+        /* Styles for menus */
+        .menu {
+            position: relative;
+            background-color: #f0f0f0;
+            padding: 10px;
+            border: 1px solid #ddd;
+            display: none;
+        }
+
+        .menu button {
+            position: relative;
+            background-color: #333;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            /* width: 10px; */
+            text-align: left;
+        }
+
+        .menu button:hover {
+            background-color: #444;
+        }
+
+        .volumeMenu {
+            transition: opacity 0.5s;
+            /* Add a transition effect to opacity */
+        }
+
+
+
+        .player {
+            position: relative;
+            top: 100px;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            /* overflow: hidden; */
+            /* min-height: 50vh; */
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            /* align-items: center; */
+            min-height: 1000px;
+            /*isse bhi dalo elements ko stick kerne ke liye*/
+            min-width: 1500px;
+            /* overflow: hidden; */
+            /* margin-top: 200px; */
+            /* margin-left: 10px; */
+            /* margin-right: auto; */
+        }
+
+        /* in dono se hi layout shift ki dikkat dur hui hai min-hright se or min width se
+        .video me bhi utni hi height rakhna jitni .vdieo-player me rakhi hai */
+        .video-player
+
+        /* .bottom-bar, */
+        /* .player */
+            {
+            /* min-width: 800px; */
+
+            left: 10px;
+            /* margin-left: 200px; */
+            /* min-height: 94px; */
+            /* transform: translateZ(0); */
+            /* Force GPU rendering to prevent shift */
+        }
+
+        video {
+            position: relative;
+            width: 1088px;
+            /* min-height: 94px; */
+            height: 581px;
+            object-fit: cover;
+        }
+
+        .player,
+        .bottom-bar {
+            flex-shrink: 0;
+            /* Prevent shrinking */
+            flex-grow: 0;
+            /* Prevent growing */
+
+        }
+
+        .bottom-bar {
+            position: relative;
+            top: 800px;
+            left: 270px;
+            height: 100px;
+            /* bottom: auto; */
+
+            /* background-color: rebeccapurple; */
+
+        }
+
+        /* .player {
+            order: 1;
+        }
+
+        .bottom-bar {
+            order: 2;
+        } */
+    </style>
+</head>
+
+<body>
+    <!-- <div class="container"> -->
+    <div class="player">
+        <button id="volumebutton">🔊</button>
+        <button id="speedbutton">⏩</button>
+        <button id="caption_button">🔤</button>
+        <button id="fullscreenbutton">⛶</button>
+        <button id="closebutton">❌</button>
+        <button id="playPause">▶️</button>
+    </div>
+
+    <div class="bottom-bar">
+        <div include-html="/src/controllers/usercontol/videoplaying_buttons.html"></div>
+
+    </div>
+
+
+    <!-- </div> -->
+    <script>
+
+        // const videoData = JSON.parse(localStorage.getItem('videoData'));
+        const videoData ="http://res.cloudinary.com/dtwum0khh/video/upload/v1747041951/somajpfwacoq6omixxre.3gp"
+        var videoplayer = document.createElement('div')
+        videoplayer.className = 'video-player';
+
+        //create the video elements
+        let video = document.createElement('video')
+        video.width = '100%';
+        video.height = '100%';
+        video.controls = false
+        //Add the video source
+        const source = document.createElement('source')
+        console.log(videoData.videofile)
+        source.src = videoData.videofile;//link of cloudiary
+        source.type = 'video/mp4'
+        video.target = '_blank'
+        video.play();
+        // video.load();
+        // video.play().catch(e => console.error("Autoplay blocked:", e));
+
+        //    Add the source to the video
+        video.appendChild(source)
+
+        //Add the video to the player
+        videoplayer.appendChild(video)
+        const playPause = document.getElementById('playPause');
+        playPause.addEventListener('click', () => {
+            if (video.paused) {
+                video.play();
+                playPause.textContent = "⏸️";
+            } else {
+                video.pause();
+                playPause.textContent = "▶️";
+            }
+        });
+        videoplayer.appendChild(playPause)
+
+        // Add a close button
+        // const close_button = document.createElement('button')
+        const close_button = document.getElementById('closebutton')
+        // close_button.textContent = 'Close';
+        close_button.addEventListener('click', () => {
+            document.body.removeChild(videoplayer)
+        })
+        videoplayer.appendChild(close_button)
+
+        // Add a fullscreen button
+        // const fullscreen = document.createElement('button')
+        const fullscreen = document.getElementById('fullscreenbutton')
+        // fullscreen.textContent = "Full-Scrren"
+        fullscreen.addEventListener('click', () => {
+            if (document.fullscreen) {
+                document.exitFullscreen()//pre-defined function for existing from full screen
+            }
+            else {
+                videoplayer.requestFullscreen()//pre-defined function for getting from full screen
+            }
+        })
+        videoplayer.appendChild(fullscreen)
+
+        //Add a progress-bar
+        const progressbar = document.createElement('progress')
+        progressbar.className = 'progress-bar';
+        progressbar.max = 100;
+        progressbar.value = 0;
+        videoplayer.appendChild(progressbar)
+
+        //update the progress bar
+        video.addEventListener('timeupdate', () => {
+            const progress = (video.currentTime / video.duration) * 100
+            progressbar.value = progress
+        })
+        //Add a playback controls
+        // const speedbutton = document.createElement('button')
+        const speedbutton = document.getElementById('speedbutton')
+
+        speedbutton.className = 'speed-button'
+        // speedbutton.textContent = 'Speed'
+
+        // speedbutton.addEventListener('click', () => {
+        //     var speedmenu = document.createElement('div')
+        //     speedmenu.className = 'speed-menu'
+        //     var speed_options = [
+        //         { label: '0.5x', value: 0.5 },
+        //         { label: '1x', value: 1 },
+        //         { label: '1.5x', value: 1.5 },
+        //         { label: '2x', value: 2 }
+
+        //     ]
+        //     /*Used let instead of var:
+
+        //     *let i ensures that each iteration has a separate value of i.
+        //     *var i would cause the last i value to be used in all event listeners (which was undefined).
+        //     Added speedoptionbutton inside the loop:
+        //     Your previous code was overwriting speedoptionbutton in each iteration, so only the last button existed.
+        //     */
+        //     for (let i = 0; i < speed_options.length; i++) {
+        //         let speedoptionbutton = document.createElement('button')
+        //         speedoptionbutton.textContent = speed_options[i].label
+        //         speedoptionbutton.addEventListener('click', () => {
+        //             video.playbackRate = speed_options[i].value//playbackrate ek predefined function hota hai video ka
+        //         })
+        //         speedmenu.appendChild(speedoptionbutton)
+        //     }
+
+
+        //     videoplayer.appendChild(speedmenu)
+
+        // })
+        // videoplayer.appendChild(speedbutton)
+
+
+        speedbutton.addEventListener('click', () => {
+            const speedMenu = document.createElement('div');
+            speedMenu.className = 'speed-menu';
+
+            const speeds = [0.5, 1, 1.5, 2];
+
+            speeds.forEach(speed => {
+                const button = document.createElement('button');
+                button.textContent = `${speed}x`;
+                button.addEventListener('click', () => {
+                    video.playbackRate = speed;
+                    videoplayer.removeChild(speedMenu)//remov the voloume afte clicking the voloumemenu
+                });
+                speedMenu.appendChild(button);
+            });
+
+            videoplayer.appendChild(speedMenu);
+        });
+        videoplayer.appendChild(speedbutton)
+
+        //  Add voloume controls
+        // const voloumbutton = document.createElement('button')
+        const voloumbutton = document.getElementById('volumebutton')
+        voloumbutton.className = 'voloume-button'
+        // voloumbutton.textContent = 'Voloume'
+        // voloumbutton.addEventListener('click', () => {
+        //     var voloum_menu = document.createElement('div')
+        //     voloum_menu.className = 'voloumen-menu'
+
+        //     var voloumeoptions = [
+        //         { label: 'Mute', value: 0 },
+        //         { label: '25%', value: 0.25 },
+        //         { label: '50%', value: 0.5 },
+        //         { label: '75%', value: 0.75 },
+        //         { label: '100%', value: 1 },
+
+        //     ];
+        //     /*Used let instead of var:
+
+        //   *let i ensures that each iteration has a separate value of i.
+        //   *var i would cause the last i value to be used in all event listeners (which was undefined).
+        //   Added speedoptionbutton inside the loop:
+        //   Your previous code was overwriting speedoptionbutton in each iteration, so only the last button existed.
+        //   */
+        //     for (let i = 0; i < voloumeoptions.length; i++) {
+        //         let voloumeoptionbutton = document.createElement('button')
+        //         voloumeoptionbutton.textContent = voloumeoptions[i].label
+        //         voloumeoptionbutton.addEventListener('click', () => {
+        //             video.volume = voloumeoptions[i].value//voloume ek predefined function hota hai video ka
+        //         })
+        //         voloum_menu.appendChild(voloumeoptionbutton)
+        //     }
+
+
+
+        //     videoplayer.appendChild(voloum_menu)
+
+        // })
+
+        voloumbutton.addEventListener('click', () => {
+            var volumeMenu = document.createElement('div');
+            volumeMenu.className = 'volume-menu';
+
+            const volumes = [
+                { label: 'Mute', value: 0 },
+                { label: '25%', value: 0.25 },
+                { label: '50%', value: 0.5 },
+                { label: '75%', value: 0.75 },
+                { label: '100%', value: 1 },
+            ];
+
+            volumes.forEach(volume => {
+                const button = document.createElement('button');
+                button.textContent = volume.label;
+                button.addEventListener('click', () => {
+                    video.volume = volume.value;
+                    videoplayer.removeChild(volumeMenu); // Remove the volume menu after selecting the voloume
+                });
+                volumeMenu.appendChild(button);
+            });
+
+            videoplayer.appendChild(volumeMenu);
+            // videoplayer.removeChild(voloumeMenu)
+        });
+        // videoplayer.removeChild(voloumeMenu)
+        videoplayer.appendChild(voloumbutton)
+
+
+        // Adding captions
+        // const caption_button = document.createElement('button')
+        const caption_button = document.getElementById('caption_button')
+        caption_button.className = 'caption-button'
+        // caption_button.textContent = "Captions"
+
+        caption_button.addEventListener('click', () => {
+            var captions_menu = document.createElement('div')
+            captions_menu.className = 'captions-menu'
+            var captionoptions = [
+                { label: "English", value: 'en' },
+                { label: "spanish", value: 'es' },
+                { label: "French", value: 'fr' },
+                { label: "Hindi", value: 'hi' }
+
+            ]
+            /*Used let instead of var:
+                                  
+                                  *let i ensures that each iteration has a separate value of i.
+                                  *var i would cause the last i value to be used in all event listeners (which was undefined).
+                                  Added speedoptionbutton inside the loop:
+                                  Your previous code was overwriting speedoptionbutton in each iteration, so only the last button existed.
+                                  */
+            for (let i = 0; i < captionoptions.length; i++) {
+                let caption_option_button = document.createElement('button')
+                caption_option_button.textContent = captionoptions[i].label
+                caption_option_button.addEventListener('click', () => {
+                    const track = document.createElement('track')
+                    track.kind = 'subtitles'
+                    track.label = captionoptions[i].label
+                    track.srclang = captionoptions[i].value
+                    track.src = ''//link where caption is stored
+
+
+                })
+                captions_menu.appendChild(caption_option_button)
+            }
+
+
+            videoplayer.appendChild(captions_menu)
+        })
+
+        videoplayer.appendChild(caption_button)
+        document.body.appendChild(videoplayer)
+        async function loadbuttons() {
+            try {
+
+                let response = await fetch('/src/controllers/usercontol/videoplaying_buttons.html')
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                let html = await response.text();
+
+                // console.log('HTML content:', html)
+                let container = document.getElementsByClassName('bottom-bar')[0]
+
+                if (container) {
+                    container.innerHTML = html
+                    // container.insertAdjacentHTML('beforeend', html);
+
+                    executeScripts(container); // ✅ Ensure js scripts are executed
+
+                    // const container = document.querySelector('.container');
+                    // const player = document.querySelector('.player');
+                    // const bottomBar = document.querySelector('.bottom-bar');
+
+                    // Ensure correct order
+                    // container.innerHTML = ''; // Clear existing content
+                    // container.appendChild(videoplayer);
+                    // container.appendChild(bottomBar);
+
+                } else {
+                    console.error('Element with class "bottom-bar" not found.');
+
+                }
+            } catch (error) {
+                throw new Error(401, error?.messages || "Something went wrong while executing script of videoplaying_buttons.html")
+            }
+        }
+        loadbuttons()
+        function executeScripts(element) {
+            let scripts = element.querySelectorAll('script');
+
+            for (let i = 0; i < scripts.length; i++) {
+                console.log("hello scripts")
+                let oldScript = scripts[i];
+
+
+                let newScript = document.createElement('script');
+
+                // ✅ Handle script with `src`
+                if (oldScript.src) {
+                    newScript.src = oldScript.src;
+                    newScript.async = true; // Ensure async loading
+                } else {
+                    newScript.textContent = oldScript.textContent; // Copy inline script
+                }
+
+                // ✅ Handle <script type="module"> properly
+                if (oldScript.type === "module") {
+                    newScript.type = "module";
+                }
+
+                document.body.appendChild(newScript);
+            }
+        }
+    </script>
+    <!-- 
+   
+<script>
+        const videoData = JSON.parse(localStorage.getItem('videoData'));
+        const video = document.getElementById('video');
+        document.getElementById('video-source').src = videoData.videofile;
+        video.load();
+
+        const playPause = document.getElementById('playPause');
+        playPause.addEventListener('click', () => {
+            if (video.paused) {
+                video.play();
+                playPause.textContent = "⏸️";
+            } else {
+                video.pause();
+                playPause.textContent = "▶️";
+            }
+        });
+
+        document.getElementById('fullscreen').addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                video.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        document.getElementById('speed').addEventListener('click', () => {
+            let speed = prompt("Enter Speed (0.5x, 1x, 1.5x, 2x)", "1");
+            if (speed) video.playbackRate = parseFloat(speed);
+        });
+
+        document.getElementById('volume').addEventListener('click', () => {
+            let volume = prompt("Enter Volume (0-1)", "1");
+            if (volume) video.volume = parseFloat(volume);
+        });
+
+        document.getElementById('captions').addEventListener('click', () => {
+            alert("Captions feature coming soon!");
+        });
+
+        document.getElementById('close').addEventListener('click', () => {
+            document.querySelector('.video-player').remove();
+        });
+
+        video.addEventListener('timeupdate', () => {
+            document.getElementById('progress-bar').value = (video.currentTime / video.duration) * 100;
+        });
+    </script> -->
+</body>
+
+</html>

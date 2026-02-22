@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Channel Profile and Videos</title>
+    <style>
+        /* Top Bar Styles */
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #111;
+            color: white;
+        }
+
+        .banner {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .cover-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .channel-info {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            gap: 20px;
+            background-color: #181818;
+        }
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid white;
+        }
+
+        .details {
+            flex: 1;
+        }
+
+        .details h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .details .username {
+            font-size: 18px;
+            color: #aaa;
+        }
+
+        .counts {
+            font-size: 14px;
+            color: #bbb;
+            margin: 5px 0;
+        }
+
+        .description {
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        .subscribe-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subscribe-button {
+            background-color: #cc0000;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 14px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .subscribe-button:hover {
+            background-color: #e60000;
+        }
+
+        a {
+            color: #3ea6ff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .links {
+            margin-top: 5px;
+        }
+
+        /* Bottom Section Styles */
+        h3 {
+            margin: 20px;
+        }
+
+        .video-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .video-card {
+            position: relative;
+            background-color: #282828;
+            border-radius: 8px;
+            width: 300px;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .video-card:hover {
+            transform: scale(1.03);
+        }
+
+        .thumbnail {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+        }
+
+        .video-info {
+            padding: 10px;
+        }
+
+        .channel-section {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .channel-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 10px;
+        }
+
+        .title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .meta {
+            font-size: 13px;
+            color: #aaaaaa;
+        }
+
+        .menu-icon {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            cursor: pointer;
+            font-size: 20px;
+            color: white;
+            z-index: 2;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            bottom: 35px;
+            right: 10px;
+            background-color: #333;
+            border-radius: 5px;
+            display: none;
+            flex-direction: column;
+            z-index: 3;
+        }
+
+        .dropdown-menu button {
+            background: none;
+            border: none;
+            color: white;
+            padding: 10px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .dropdown-menu button:hover {
+            background-color: #444;
+        }
+
+        .input-box {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            background-color: #222;
+            border-radius: 5px;
+            padding: 15px;
+            display: none;
+            flex-direction: column;
+            z-index: 999;
+            width: 300px;
+        }
+
+        .input-box input,
+        .input-box button {
+            margin-bottom: 10px;
+            padding: 8px;
+            font-size: 14px;
+            border-radius: 4px;
+            border: none;
+        }
+
+        .input-box button {
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .save-playlist-btn {
+            display: block;
+            margin: 20px auto;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Top Bar -->
+    <div class="banner">
+        <img class="cover-image" src="" alt="Channel Cover Image" />
+    </div>
+
+    <div class="channel-info">
+        <img class="avatar" src="" alt="Avatar" />
+        <div class="details">
+            <h1 class="fullname">Full Name</h1>
+            <div class="username">@username</div>
+            <div class="counts">
+                <span class="subscribers-count">0 Subscribers</span> •
+                <span class="videos-count">0 Videos</span>
+            </div>
+            <div class="links">
+                <a href="#" class="channel-link" target="_blank">Website</a>
+            </div>
+            <div class="description">Channel description goes here...</div>
+        </div>
+        <div class="subscribe-section">
+            <button class="subscribe-button">Subscribe</button>
+        </div>
+    </div>
+
+    <!-- Bottom Bar / Video Section -->
+    <h3>This is the home page of YouTube</h3>
+    <!-- <div style="display: flex; gap: 10px; margin-left: 20px; margin-bottom: 10px;">
+        <button onclick="sortVideos('latest')">Latest</button>
+        <button onclick="sortVideos('popular')">Popular</button>
+        <button onclick="sortVideos('oldest')">Oldest</button>
+    </div> -->
+
+
+    <div style="display: flex; gap: 10px; margin-left: 20px; margin-bottom: 10px;">
+        <button onclick="sortVideos('latest')"
+            style="padding: 6px 12px; border: none; border-radius: 20px; background-color: white; color: black; font-weight: bold; cursor: pointer;">Latest</button>
+        <button onclick="sortVideos('popular')"
+            style="padding: 6px 12px; border: none; border-radius: 20px; background-color: #3e3e3e; color: white; cursor: pointer;">Popular</button>
+        <button onclick="sortVideos('oldest')"
+            style="padding: 6px 12px; border: none; border-radius: 20px; background-color: #3e3e3e; color: white; cursor: pointer;">Oldest</button>
+    </div>
+
+    <div class="video-container" id="videoContainer"></div>
+    <button class="save-playlist-btn" onclick="openPlaylistModal()">Save Playlist</button>
+
+    <div class="input-box" id="playlistInputBox">
+        <input type="text" id="playlistName" placeholder="Playlist Name" />
+        <input type="text" id="playlistDescription" placeholder="Playlist Description" />
+        <button onclick="submitPlaylist()">Create Playlist</button>
+    </div>
+
+    <div class="toast" id="toastMessage">Playlist created successfully!</div>
+
+    <!-- Scripts -->
+    <script>
+        // Top Bar Script
+        //how to make this?
+        (async () => {
+            try {
+                const response = await fetch("https://localhost:8002/api/v1/users/getuserchannelprofile?channel_name=gaurav", {
+                    method: "GET",
+                    credentials: "include"
+                });
+
+                const data = await response.json();
+                if (data.statuscode !== 200) throw new Error(data?.message || "Failed to fetch channel data.");
+
+                const profile = data.data;
+                let isSubscribed = profile.issubscribed;
+                let subscriberCount = profile.subscriberscount;
+
+                document.querySelector(".cover-image").src = profile.coverimage;
+                document.querySelector(".avatar").src = profile.avatar;
+                document.querySelector(".fullname").textContent = profile.fullname;
+                document.querySelector(".username").textContent = "@" + profile.username;
+                document.querySelector(".subscribers-count").textContent = `${subscriberCount} Subscribers`;
+                document.querySelector(".videos-count").textContent = `${profile.totalvideos} Videos`;
+                document.querySelector(".description").textContent = profile.description;
+                document.querySelector(".channel-link").href = profile.channelurl || "#";
+                document.querySelector(".channel-link").textContent = profile.channelurl ? "Visit Website" : "";
+
+                const subscribeBtn = document.querySelector(".subscribe-button");
+                subscribeBtn.textContent = isSubscribed ? "Unsubscribe" : "Subscribe";
+
+                subscribeBtn.addEventListener("click", async () => {
+                    const subscribeApi = `https://localhost:8002/api/v1/subscrption/subscribed_done?channelid=${profile.channelid}`;
+                    const subResp = await fetch(subscribeApi, {
+                        method: "POST",
+                        credentials: "include"
+                    });
+
+                    const subData = await subResp.json();
+                    if (subData.statuscode === 200) {
+                        isSubscribed = !isSubscribed;
+                        subscribeBtn.textContent = isSubscribed ? "Unsubscribe" : "Subscribe";
+                        subscriberCount += isSubscribed ? 1 : -1;
+                        document.querySelector(".subscribers-count").textContent = `${subscriberCount} Subscribers`;
+                    } else {
+                        alert("Subscription update failed.");
+                    }
+                });
+            } catch (err) {
+                console.error("Error:", err.message);
+            }
+
+        })();
+
+        // Bottom Section Script
+        const videoIds = [];
+
+        function openPlaylistModal() {
+            if (videoIds.length === 0) {
+                alert("Please add at least one video to the playlist.");
+                return;
+            }
+            document.getElementById("playlistInputBox").style.display = "flex";
+        }
+
+        async function submitPlaylist() {
+            const name = document.getElementById("playlistName").value.trim();
+            const description = document.getElementById("playlistDescription").value.trim();
+
+            if (!name || !description) {
+                alert("Both fields are required.");
+                return;
+            }
+
+            const payload = { name, description, videoids: videoIds };
+
+            try {
+                const response = await fetch("https://localhost:8002/api/v1/playlist/createplaylist", {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    showToast("Playlist created successfully!");
+                    videoIds.length = 0;
+                    document.getElementById("playlistInputBox").style.display = "none";
+                    document.getElementById("playlistName").value = "";
+                    document.getElementById("playlistDescription").value = "";
+                } else {
+                    alert("Error: " + result.message);
+                }
+            } catch (error) {
+                console.error("Error creating playlist:", error.message);
+                alert("Something went wrong.");
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toastMessage");
+            toast.textContent = message;
+            toast.style.display = "block";
+            setTimeout(() => { toast.style.display = "none"; }, 2000);
+        }
+        // Video sorting and display functions
+        let currentSort = 'latest';
+        let videosData = [];
+
+        function sortVideos(type) {
+            currentSort = type;
+
+            // Update button styles
+            const buttons = document.querySelectorAll('button[onclick^="sortVideos"]');
+            buttons.forEach(btn => {
+                const sortType = btn.getAttribute('onclick').match(/'([^']+)'/)[1];
+                if (sortType === type) {
+                    btn.style.backgroundColor = 'white';
+                    btn.style.color = 'black';
+                    btn.style.fontWeight = 'bold';
+                } else {
+                    btn.style.backgroundColor = '#3e3e3e';
+                    btn.style.color = 'white';
+                    btn.style.fontWeight = 'normal';
+                }
+            });
+
+            let sorted = [...videosData];
+            if (type === 'popular') {
+                sorted.sort((a, b) => b.views - a.views);
+            } else if (type === 'latest') {
+                sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            } else if (type === 'oldest') {
+                sorted.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+            }
+            renderVideos(sorted);
+        }
+
+        function renderVideos(videoArray) {
+            const container = document.getElementById('videoContainer');
+            container.innerHTML = "";
+
+            videoArray.forEach(video => {
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                const channelname = video.channelname
+
+                card.innerHTML = `
+            <div class="menu-icon" onclick="toggleMenu(this)">⋮</div>
+            <div class="dropdown-menu">
+                <button onclick='addToPlaylist("${video._id}", this)'>Add to Playlist</button>
+                <button onclick='addToWatchLater("${video._id}", this)'>Add to Watch Later</button>
+            </div>
+            <img src="${video.thumbnail}"  onclick="window.parent.handlefinalvideoclick('/src/controllers/usercontol/finalvideoclick.html','${channelname}' ,'${video._id}')"  alt="Thumbnail" class="thumbnail" />
+       
+            <div class="video-info">
+                <div class="title">${video.title}</div>
+                <div class="meta">${video.duration} • ${video.views} views • ${formatDate(video.createdAt)}</div>
+                <div class="channel-section">
+                    <img src="${video.channelavtar || 'default-logo.png'}" alt="Channel Logo" class="channel-logo" />
+                    <div class="meta">${video.channelname || 'Unknown Channel'}</div>
+                </div>
+            </div>
+        `;
+                container.appendChild(card);
+            });
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        async function fetchAndRenderVideos() {
+            try {
+                const channelname=localStorage.getItem(1)
+                const response = await fetch(`https://localhost:8002/api/v1/videos/get-all-videos?channel_name=${channelname}`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+                if (data.statuscode !== 200) throw new Error(data?.message || "Failed to fetch videos.");
+
+                videosData = data.data;
+                sortVideos(currentSort); // Render with default sort
+
+            } catch (err) {
+                console.error("Error loading videos:", err.message);
+            }
+        }
+
+        // Initialize video loading
+        fetchAndRenderVideos();
+
+        // function sortVideos(type) {
+        //     console.log("Sort by", type); // Stub - hook into your sorting logic
+        // }
+
+    </script>
+    <script>
+        // async function fetchAndRenderVideos() {
+        //     try {
+        //         const response = await fetch('https://localhost:8002/api/v1/videos/get-all-videos?channel_name=react native learning', {
+        //             method: 'GET',
+        //             credentials: 'include'
+        //         });
+
+        //         const data = await res.json();
+        //         if (data.statuscode !== 200) throw new Error(data?.message || "Failed to fetch videos.");
+
+        //         const videos = data.data;
+        //         const container = document.getElementById("videoContainer");
+        //         container.innerHTML = "";
+
+        //         videos.forEach(video => {
+        //             const card = document.createElement("div");
+        //             card.className = "video-card";
+
+        //             card.innerHTML = `
+        //                 <img class="thumbnail" src="${video.thumbnail}" alt="${video.title}" />
+        //                 <div class="video-info">
+        //                     <div class="title">${video.title}</div>
+        //                     <div class="meta">${video.views} views • ${video.uploaded}</div>
+        //                     <div class="channel-section">
+        //                         <img class="channel-logo" src="${video.channelLogo}" alt="Channel Logo" />
+        //                         <div>${video.channelName}</div>
+        //                     </div>
+        //                 </div>
+        //                 <div class="menu-icon" onclick="toggleDropdown(this)">⋮</div>
+        //                 <div class="dropdown-menu">
+        //                     <button onclick="addToPlaylist('${video.id}')">Add to Playlist</button>
+        //                 </div>
+        //             `;
+
+        //             container.appendChild(card);
+        //         });
+        //     } catch (err) {
+        //         console.error("Error loading videos:", err.message);
+        //     }
+        // }
+
+        function toggleDropdown(el) {
+            const menu = el.nextElementSibling;
+            menu.style.display = menu.style.display === "flex" ? "none" : "flex";
+        }
+
+        function addToPlaylist(id) {
+            if (!videoIds.includes(id)) {
+                videoIds.push(id);
+                showToast("Added to playlist");
+            } else {
+                showToast("Already in playlist");
+            }
+        }
+
+        fetchAndRenderVideos();
+    </script>
+
+</body>
+
+</html>

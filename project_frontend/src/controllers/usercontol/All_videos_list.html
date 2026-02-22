@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        /* General Styling */
+        html {
+            zoom: 1;
+            /* Fixes zoom inconsistencies */
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #0f0f0f;
+            color: white;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            /* height: 100vh; */
+        }
+
+        /* Navigation Bar */
+        .nav-bar {
+            display: flex;
+            justify-content: center;
+            background-color: #181818;
+            padding: 10px;
+            position: relative;
+            top: -155px;
+            left: 10%
+        }
+
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 21px;
+            cursor: pointer;
+            padding: 10px 15px;
+            transition: all 0.8s ease;
+            /* Add transition effect */
+        }
+
+        .nav-btn.active {
+            font-weight: bold;
+            border-bottom: 2px solid red;
+            transition: all 3s ease;
+            /* Add transition effect */
+        }
+
+        /* Sorting Buttons */
+        .sort-buttons {
+            display: flex;
+            justify-content: center;
+            margin: 10px 0;
+            position: relative;
+            top: -141px;
+            left: 10%;
+        }
+
+        .sort-btn {
+            background: #222;
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            margin: 0 5px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            font-size: 21px;
+            /* Add transition effect */
+        }
+
+        .sort-btn.active {
+            background: red;
+        }
+
+        /* Video Grid */
+        .video-grid,
+        .home-grid,
+        .shorts-grid,
+        .live-grid,
+        .playlists-grid,
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            grid-auto-rows: minmax(100px, auto);
+            /* Prevents collapse */
+            gap: 13%;
+            padding: 18px;
+            width: 60%;
+            /* height: 100vh; */
+            left: 10%;
+            top: -101px;
+            width: 88%;
+            position: relative;
+        }
+
+
+        .section {
+            display: none;
+            transition: all 0.8s ease;
+            /* Add transition effect */
+            /* Hide all sections */
+
+        }
+
+        .section.active {
+            display: block;
+            /* Show only the active section */
+        }
+
+        .video-card,
+        .home-card,
+        .shorts-card,
+        .live-card,
+        .playlists-card,
+        .posts-card {
+            background: #181818;
+            padding: 40px;
+            border-radius: 5px;
+            height: 110%;
+            width: 113%;
+        }
+
+        .video-card img,
+        .home-card img,
+        .shorts img,
+        .live img,
+        .playlists img,
+        .posts img {
+            /* width: 100%; */
+            border-radius: 5px;
+            width: 63%;
+            position: relative;
+            left: 41px;
+            height: 63%;
+        }
+
+        .video-card p,
+        .home-card p,
+        .shorts p,
+        .live p,
+        .playlists p,
+        .posts p {
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+
+
+        /*  */
+        #videos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .video-card {
+            background: #202020;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+        .video-card:hover {
+            transform: scale(1.05);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .video-info {
+            padding: 10px;
+        }
+
+        .video-title,
+        .video-duration {
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 5px;
+            left: 27px;
+            position: relative;
+        }
+
+        .video-duration {
+            font-size: 21px;
+        }
+
+        .video-meta {
+            font-size: 21px;
+            position: relative;
+            left: 26px;
+        }
+
+        /* Media Queries */
+
+        /* For smaller screens (e.g., mobile devices) */
+        @media only screen and (max-width: 768px) {
+            .body {
+                /* min-height: 100vh; */
+                overflow-x: hidden;
+                height: 100%;
+            }
+
+            .nav-bar {
+                flex-direction: row;
+                align-items: center;
+            }
+
+            .nav-btn {
+                padding: 10px;
+                font-size: 7px;
+            }
+
+            .sort-buttons {
+                flex-direction: row;
+                align-items: center;
+
+            }
+
+            .nav-bar,
+            .sort-buttons {
+                top: -1%;
+                position: relative;
+                left: 10px;
+            }
+
+            .sort-btn {
+                padding: 7px;
+                font-size: 4px;
+            }
+
+            .video-grid,
+            .home-grid,
+            .shorts-grid,
+            .live-grid,
+            .playlists-grid,
+            .posts-grid {
+                /* grid-template-columns: 1fr; */
+                gap: 1px;
+                padding: 2px;
+                display: grid;
+                /* grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); */
+                /* grid-template-rows: repeat(auto-fit, minmax(150px, 1fr)); */
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+                grid-auto-rows: auto;
+                /* grid-template-columns: repeat(3, 1fr); */
+                /* grid-template-rows: repeat(1, 1fr); */
+                /* grid-auto-flow: row; */
+                /* gap: 15px; */
+                /* padding: 20px; */
+                width: 341px;
+                left: -3px;
+                height: 100%;
+                /* font-size: 20%; */
+                /* margin: 0 auto; */
+                position: relative;
+                top: -24px;
+                /* background-color: red; */
+                overflow: visible;
+            }
+
+            .video-card,
+            .home-card,
+            .shorts-card,
+            .live-card,
+            .playlists-card,
+            .posts-card {
+                padding: 10px;
+                width: 79%;
+                height: 83%;
+            }
+
+
+
+
+
+            .video-title,
+            .video-duration {
+                position: relative;
+                font-size: 14px;
+                font-weight: bold;
+                color: white;
+                margin-bottom: 5px;
+                left: -4%;
+            }
+
+            .video-meta {
+                position: relative;
+                font-size: 9px;
+                left: -4%;
+            }
+
+            .video-thumbnail {
+                width: 100%;
+                height: 180px;
+                object-fit: unset;
+            }
+
+            .video-card img,
+            .home-card img,
+            .shorts img,
+            .live img,
+            .playlists img,
+            .posts img {
+                width: 100%;
+                border-radius: 5px;
+                left: 2%;
+                position: relative;
+                height: 72px;
+            }
+
+        }
+
+        /* For medium-sized screens (e.g., tablets) */
+        @media only screen and (min-width: 769px) and (max-width: 1024px) {
+            .nav-bar {
+                flex-direction: row;
+                justify-content: space-around;
+            }
+
+            .nav-btn {
+                padding: 10px 20px;
+                font-size: 16px;
+            }
+
+            .sort-buttons {
+                flex-direction: row;
+                justify-content: space-around;
+            }
+
+            .sort-btn {
+                padding: 10px 20px;
+                font-size: 16px;
+            }
+
+            .video-grid,
+            .home-grid,
+            .shorts-grid,
+            .live-grid,
+            .playlists-grid,
+            .posts-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .video-card,
+            .home-card,
+            .shorts-card,
+            .live-card,
+            .playlists-card,
+            .posts-card {
+                padding: 15px;
+            }
+        }
+
+        /* For larger screens (e.g., desktops) */
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="nav-bar">
+        <button class="nav-btn nav1" onclick="showSection('home','nav1')">Home</button>
+        <button class="nav-btn nav2" onclick="showSection('shorts','nav2')">Shorts</button>
+        <button class="nav-btn nav3" onclick="showSection('live','nav3')">Live</button>
+        <button class="nav-btn nav4" onclick="showSection('playlists','nav4')">Playlists</button>
+        <button class="nav-btn nav5" onclick="showSection('posts','nav5')">Posts</button>
+        <button class="nav-btn nav6 active" onclick="showSection('videos','nav6')">Videos</button>
+    </nav>
+
+    <!-- Sorting Buttons -->
+    <div class="sort-buttons">
+        <button class="sort-btn  active" id="latest" onclick="showSectionbtn('latest')">Latest</button>
+        <button class="sort-btn" id="popular" onclick="showSectionbtn('popular')">Popular</button>
+        <button class="sort-btn" id="oldest" onclick="showSectionbtn('oldest')">Oldest</button>
+    </div>
+
+    <!-- Video Section -->
+    <section id="videos" class="section active ">
+        <!-- <video controls>
+            <source src="http://res.cloudinary.com/dtwum0khh/video/upload/v1741261736/cmg09wwuizled3r7vh6j.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+            
+        </video> -->
+
+
+        </div>
+    </section>
+    <section id="home" class="section  ">
+        <div class="home-grid">
+            <div class="home-card">
+                <!-- <img src="thumb1.jpg" alt="Video Thumbnail"> -->
+                <!-- <p>home | 11K views • 1 hour ago</p> -->
+                <p></p>
+            </div>
+            <div class="home-card">
+                <!-- <img src="thumb2.jpg" alt="Video Thumbnail"> -->
+                <!-- <p>क्या भक्ति से भविष्य बदला जा सकता है? | 375K views • 16 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="home-card">
+                <!-- <img src="thumb3.jpg" alt="Video Thumbnail"> -->
+                <!-- <p>कौन सा बल है जिससे सिद्ध पुरुष न झुकें? | 82K views • 18 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="home-card">
+                <!-- <img src="thumb4.jpg" alt="Video Thumbnail"> -->
+                <!-- <p>महाराज जी और अधिकांश शिष्य बलिष्ठ क्यों? | 48K views • 12 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="home-card">
+                <!-- <img src="thumb5.jpg" alt="Video Thumbnail"> -->
+                <!-- <p>भगवान मिल जाते हैं, फिर हमें क्यों नहीं? | 200K views • 1 day ago</p> -->
+                <p></p>
+            </div>
+        </div>
+    </section>
+    <section id="shorts" class="section  ">
+        <div class="shorts-grid">
+            <div class="shorts-card">
+                <!-- <img src="thumb1.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>shorts | 11K views • 1 hour ago</p> -->
+                <p></p>
+            </div>
+            <div class="shorts-card">
+                <!-- <img src="thumb2.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p> क्या भक्ति से भविष्य बदला जा सकता है? | 375K views • 16 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="shorts-card">
+                <!-- <img src="thumb3.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>कौन सा बल है जिससे सिद्ध पुरुष न झुकें? | 82K views • 18 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="shorts-card">
+                <!-- <img src="thumb4.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>महाराज जी और अधिकांश शिष्य बलिष्ठ क्यों? | 48K views • 12 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="shorts-card">
+                <!-- <img src="thumb5.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>भगवान मिल जाते हैं, फिर हमें क्यों नहीं? | 200K views • 1 day ago</p> -->
+                <p></p>
+            </div>
+        </div>
+    </section>
+    <section id="live" class="section  ">
+        <div class="live-grid">
+            <div class="live-card">
+                <!-- <img src="thumb1.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>live | 11K views • 1 hour ago</p> -->
+                <p></p>
+            </div>
+            <div class="live-card">
+                <!-- <img src="thumb2.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>क्या भक्ति से भविष्य बदला जा सकता है? | 375K views • 16 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="live-card">
+                <!-- <img src="thumb3.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>कौन सा बल है जिससे सिद्ध पुरुष न झुकें? | 82K views • 18 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="live-card">
+                <!-- <img src="thumb4.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>महाराज जी और अधिकांश शिष्य बलिष्ठ क्यों? | 48K views • 12 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="live-card">
+                <!-- <img src="thumb5.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>भगवान मिल जाते हैं, फिर हमें क्यों नहीं? | 200K views • 1 day ago</p> -->
+                <p></p>
+            </div>
+        </div>
+    </section>
+    <section id="playlists" class="section  ">
+        <div class="playlists-grid">
+            <div class="playlists-card">
+                <!-- <img src="thumb1.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>playlists | 11K views • 1 hour ago</p> -->
+                <p></p>
+            </div>
+            <div class="playlists-card">
+                <!-- <img src="thumb2.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>क्या भक्ति से भविष्य बदला जा सकता है? | 375K views • 16 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="playlists-card">
+                <!-- <img src="thumb3.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>कौन सा बल है जिससे सिद्ध पुरुष न झुकें? | 82K views • 18 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="playlists-card">
+                <!-- <img src="thumb4.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>महाराज जी और अधिकांश शिष्य बलिष्ठ क्यों? | 48K views • 12 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="playlists-card">
+                <!-- <img src="thumb5.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>भगवान मिल जाते हैं, फिर हमें क्यों नहीं? | 200K views • 1 day ago</p> -->
+                <p></p>
+            </div>
+        </div>
+    </section>
+    <section id="posts" class="section  ">
+        <div class="posts-grid">
+            <div class="posts-card">
+                <!-- <img src="thumb1.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>posts | 11K views • 1 hour ago</p> -->
+                <p></p>
+            </div>
+            <div class="posts-card">
+                <!-- <img src="thumb2.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>क्या भक्ति से भविष्य बदला जा सकता है? | 375K views • 16 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="posts-card">
+                <!-- <img src="thumb3.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>कौन सा बल है जिससे सिद्ध पुरुष न झुकें? | 82K views • 18 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="posts-card">
+                <!-- <img src="thumb4.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>महाराज जी और अधिकांश शिष्य बलिष्ठ क्यों? | 48K views • 12 hours ago</p> -->
+                <p></p>
+            </div>
+            <div class="posts-card">
+                <!-- <img src="thumb5.jpg" alt="shorts Thumbnail"> -->
+                <!-- <p>भगवान मिल जाते हैं, फिर हमें क्यों नहीं? | 200K views • 1 day ago</p> -->
+                <p></p>
+            </div>
+        </div>
+    </section>
+
+    <script type="module">
+        const response = await fetch('https://localhost:8002/api/v1/videos/get-all-videos?channel_name=react native learning', {
+            method: 'GET',
+            credentials: "include"
+        })
+        const data = await response.json();
+        if (data.statuscode !== 200) {
+            throw new Error(401, data?.message)
+        }
+        else if (data.statuscode === 200) {
+            console.log("Total videos length = ", data.data.length)
+            console.log(data.data)
+            const videos = document.getElementById('videos')
+            const video_grid = document.createElement('div')
+            video_grid.className = 'video-grid'
+            for (let i = 0; i < data.data.length; i++) {
+
+
+                //    console.log("hello")
+
+                const video_card = document.createElement('div')
+                video_card.className = 'video-card'
+
+
+                const createdat = new Date(data.data[i].createdAt)
+                const currentTime = new Date()
+                const timediff = currentTime.getTime() - createdat.getTime()
+
+                const seconds = Math.floor(timediff / 1000)
+                const minutes = Math.floor(seconds / 60)
+                const hours = Math.floor(minutes / 60)
+                const days = Math.floor(hours / 24)
+                const months = Math.floor(days / 30)
+                const years = Math.floor(months / 12)
+
+                let timeago;
+                if (years > 0) {
+                    timeago = `${years} year${years > 1 ? 's' : ''} ago`
+                } else if (months > 0) {
+                    timeago = `${months} month${months > 1 ? 's' : ''} ago`
+                } else if (days > 0) {
+                    timeago = `${days} day${days > 1 ? 's' : ''} ago`
+                } else if (hours > 0) {
+                    timeago = `${hours} hour${hours > 1 ? 's' : ''} ago`
+                }
+                else if (minutes > 0) {
+                    timeago = `${minutes} minute${minutes > 1 ? 's' : ''} ago`
+                }
+                else if (seconds > 0) {
+                    timeago = `${seconds} second${seconds > 1 ? 's' : ''} ago`
+                }
+
+                // let img = document.createElement('img')
+
+
+                // video_card.appendChild(img);
+                video_card.innerHTML = `
+                
+                     
+                        <div class="video-info">
+                        <div class="video-title">${data.data[i].title}</div>
+                        <div class="video-duration"> duration : ${data.data[i].duration}</div>
+                        <div class="video-meta">${data.data[i].views} views • ${timeago} •</div>
+                        </div>
+          
+                `;
+                const duration = video_card.querySelector('.video-duration')
+                // duration.style.fontSize = "9px"
+                // duration.style.marginLeft="80%";
+                // duration.style.marginRight = "1px";
+
+                let img = document.createElement('img');
+                img.src = data.data[i].thumbnail;
+                img.alt = "Video thumbnail";
+                img.className = "video-thumbnail";
+                // img.style.width = '28%';
+                // img.style.height = '20%';
+
+
+                const videoInfo = video_card.querySelector('.video-info');
+                video_card.insertBefore(img, videoInfo);
+
+                video_card.dataset.views = data.data[i].views
+                video_card.dataset.createdAt = data.data[i].createdAt
+                video_card.dataset.duration = data.data[i].duration
+                video_card.dataset.title = data.data[i].title
+
+                // let img = await video_card.querySelector('img');
+
+                // video_card.appendChild(img)
+                // video_card.appendChild(img)
+                // video_grid.appendChild(video_card)
+                // let imgs = video_card.querySelectorAll('.video-thumbnail');
+                // let imgs=document.getElementsByTagName('img')
+                // Add a event listner to image tag
+                img.addEventListener('click', () => {
+                    //create a video player
+                    const videoData = data.data[i];
+                    localStorage.setItem('videoData', JSON.stringify(videoData));
+                    window.location.href = '/src/controllers/usercontol/video_playing.html';
+
+
+                })
+                // video_card.appendChild(img);
+                // Append the video player to the body
+
+                // document.body.appendChild(img)
+                video_grid.appendChild(video_card)
+
+            }
+            videos.appendChild(video_grid)
+
+        }
+        showSectionbtn('latest')//By default lastest se hi hume dikhagea
+
+    </script>
+
+
+    <script type="module">
+
+
+        function showSection(section, nav) {
+            var sections = document.querySelectorAll('.section');
+            var nav_btn = document.querySelectorAll('.nav-btn');
+
+            for (var i = 0; i < sections.length; i++) {
+                sections[i].classList.remove('active');
+                nav_btn[i].classList.remove('active');
+
+            }
+            console.log("setion = ", section)
+            console.log("nav = ", nav)
+
+            var sectionElement = document.getElementById(section);
+            var nav_btn = document.getElementsByClassName(nav)[0];
+
+            if (sectionElement) {
+                sectionElement.classList.add('active');
+                nav_btn.classList.add('active');
+
+            }
+        }
+        function showSectionbtn(section) {
+            var sections = document.querySelectorAll('.sort-btn');
+            for (var i = 0; i < sections.length; i++) {
+                sections[i].classList.remove('active');
+            }
+            var sectionElement = document.getElementById(section);
+            if (sectionElement) {
+                sectionElement.classList.add('active');
+            }
+
+
+
+            var videocards = document.querySelectorAll('.video-card', '.home-card', '.shorts-card', '.live-card', '.playlists-card', '.posts-card')
+            // console.log(section)
+            // console.log(videocards)
+
+            if (section === 'latest') {
+                videocards = Array.prototype.slice.call(videocards)
+
+                videocards.sort((a, b) => {
+
+
+                    const createdA = new Date(a.dataset.createdAt);
+                    const createdB = new Date(b.dataset.createdAt);
+                    console.log(createdA)
+                    console.log(createdB)
+                    return createdB - createdA;
+                })
+            }
+            else if (section === 'popular') {
+                videocards = Array.prototype.slice.call(videocards)
+                videocards.sort((a, b) => {
+
+                    const viewsA = parseInt(a.dataset.views)
+                    const viewsB = parseInt(b.dataset.views)
+                    console.log(a.dataset.createdA)
+                    console.log(b.dataset.createdA)
+                    return viewsB - viewsA;
+                })
+
+            }
+            else if (section === 'oldest') {
+                videocards = Array.prototype.slice.call(videocards)
+                videocards.sort((a, b) => {
+
+                    const createdA = new Date(a.dataset.createdAt);
+                    const createdB = new Date(b.dataset.createdAt);
+
+                    return createdA - createdB;
+                })
+
+            }
+
+            // Update the dom
+            var grids = document.querySelectorAll('.video-grid', '.home-grid', '.shorts-grid', '.live-grid', '.playlists-grid', '.posts-grid')
+            //    Ye sabko select ker lega phir chahhe hum kisi bhi sectionme ho
+            //video,home,shorts,live,playlists,posts,videos  
+            var sub_cards_length = document.querySelectorAll('.video-card')
+            // ab video-grid ke ander kitne video-cards hai unme append kerna hai   
+            // or hai jum i increent hoke harek grid me ye videos update ho zaegni
+            // 
+            // console.log("grids = ", grids)
+            // grids = Array.prototype.slice.call(grids)
+            for (var i = 0; i < grids.length; i++) {
+                grids[i].innerHTML = ''
+                for (var j = 0; j < sub_cards_length.length; j++) {
+                    grids[i].appendChild(videocards[j])
+                }
+            }
+
+        }
+        window.showSectionbtn = showSectionbtn;
+        window.showSection = showSection;
+
+    </script>
+
+</body>
+
+</html>

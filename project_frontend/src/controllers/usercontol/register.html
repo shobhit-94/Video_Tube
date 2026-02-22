@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register</title>
+    <style>
+        /* Dark Theme Styling */
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .register-form {
+            background-color: #222;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            width: 400px;
+            max-width: 90%;
+            height: auto;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .register-form h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        
+        .register-form label {
+            color: #fff;
+        }
+        
+        .register-form input {
+            background-color: #333;
+            color: #fff;
+            border: 1px solid #444;
+            padding: 8px;
+            border-radius: 4px;
+            width: 100%;
+        }
+        
+        .register-form button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .register-form button:hover {
+            background-color: #45a049;
+        }
+        
+        .register-form a {
+            color: #4CAF50;
+            text-decoration: none;
+        }
+        
+        .register-form a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Loading spinner */
+        .spinner {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .spinner-inner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Custom popup */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #333;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            text-align: center;
+        }
+        
+        .popup button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        
+        #captcha_display {
+            color: #000;
+            background-color: #f0f0f0;
+        }
+        
+        table {
+            border-spacing: 15px;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="register-form">
+        <h2>Register</h2>
+        <form id="register-form">
+            <table>
+                <tr>
+                    <td><label for="fullname">Full Name:</label></td>
+                    <td><input type="text" id="fullname" name="fullname" /></td>
+                </tr>
+                <tr>
+                    <td><label for="email">Email:</label></td>
+                    <td><input type="email" id="email" name="email" /></td>
+                </tr>
+                <tr>
+                    <td><label for="username">Username:</label></td>
+                    <td><input type="text" id="username" name="username" /></td>
+                </tr>
+                <tr>
+                    <td><label for="password">Password:</label></td>
+                    <td><input type="password" id="password" name="password" /></td>
+                </tr>
+                <tr>
+                    <td><label for="avatar">Avatar:</label></td>
+                    <td><input type="file" id="avatar" name="avatar" /></td>
+                </tr>
+                <tr>
+                    <td><label for="coverimage">Cover Image:</label></td>
+                    <td><input type="file" id="coverimage" name="coverimage" /></td>
+                </tr>
+                <tr>
+                    <td><label for="category">Category:</label></td>
+                    <td><input type="text" id="category" name="category" /></td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <label for="captcha_input">Enter the CAPTCHA:</label>
+                        <div id="captcha_display" style="font-weight:bold; font-size: 20px; letter-spacing: 3px; padding: 5px; width: 100px; text-align: center; user-select: none; margin: 10px 0;"></div>
+                        <input type="text" id="captcha_input" name="captcha_input" required style="width: 100px;">
+                        <button type="button" onclick="generateCaptcha()">Refresh CAPTCHA</button>
+                    </td>
+                </tr>
+            </table>
+
+            <center><button type="submit">Submit</button></center>
+            <p><a href="/src/controllers/usercontol/login.html">Already registered? Login here..</a></p>
+        </form>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="spinner" id="spinner">
+        <div class="spinner-inner"></div>
+    </div>
+
+    <!-- Custom Popup -->
+    <div class="popup" id="popup">
+        <div id="popup-message"></div>
+        <button onclick="hidePopup()">OK</button>
+    </div>
+
+    <script>
+        // Show loading spinner
+        function showSpinner() {
+            document.getElementById('spinner').style.display = 'flex';
+        }
+        
+        // Hide loading spinner
+        function hideSpinner() {
+            document.getElementById('spinner').style.display = 'none';
+        }
+        
+        // Show custom popup
+        function showPopup(message) {
+            document.getElementById('popup-message').textContent = message;
+            document.getElementById('popup').style.display = 'block';
+        }
+        
+        // Hide custom popup
+        function hidePopup() {
+            document.getElementById('popup').style.display = 'none';
+        }
+
+        // Redirect to homepage
+        function redirectToHomepage() {
+            window.location.href = "/src/controllers/usercontol/homepage.html";
+        }
+
+        // CAPTCHA functions
+        let captchaCode = "";
+
+        function generateCaptcha() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            captchaCode = "";
+            for (let i = 0; i < 5; i++) {
+                captchaCode += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById("captcha_display").textContent = captchaCode;
+        }
+
+        // Form submission handler
+        document.addEventListener('DOMContentLoaded', function() {
+            generateCaptcha();
+            
+            const registerform = document.querySelector('#register-form');
+            registerform.addEventListener("submit", async (e) => {
+                try {
+                    e.preventDefault();
+                    
+                    // Validate CAPTCHA first
+                    const userCaptcha = document.getElementById("captcha_input").value.trim();
+                    if (userCaptcha !== captchaCode) {
+                        showPopup("Incorrect CAPTCHA. Please try again.");
+                        generateCaptcha();
+                        return;
+                    }
+                    
+                    showSpinner();
+                    
+                    const fullname = document.getElementById("fullname").value;
+                    const email = document.getElementById("email").value;
+                    const username = document.getElementById("username").value;
+                    const password = document.getElementById("password").value;
+                    const avatar = document.getElementById("avatar").files[0];
+                    const coverimage = document.getElementById("coverimage").files[0];
+                    const category = document.getElementById("category").value;
+
+                    const formdata = new FormData();
+                    formdata.append("fullname", fullname);
+                    formdata.append("email", email);
+                    formdata.append("username", username);
+                    formdata.append("password", password);
+                    if (avatar) formdata.append("avatar", avatar);
+                    if (coverimage) formdata.append("coverimage", coverimage);
+                    formdata.append("category", category);
+
+                    try {
+                        var response = await fetch('https://localhost:8002/api/v1/users/register', {
+                            method: 'POST',
+                            body: formdata
+                        });
+
+                        const data = await response.json();
+                        if (data.statuscode === 200) {
+                            showPopup("Registration Successful! Redirecting...");
+                            setTimeout(redirectToHomepage, 1500);
+                        } else {
+                            throw new Error(data.message || "Registration failed");
+                        }
+                    } catch (error) {
+                        showPopup(error.message || "Something went wrong while registering");
+                        console.error(error);
+                    } finally {
+                        hideSpinner();
+                        generateCaptcha();
+                    }
+                } catch (error) {
+                    showPopup("Something went wrong in the registration process");
+                    console.error(error);
+                    hideSpinner();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

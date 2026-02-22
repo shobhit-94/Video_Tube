@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comment Section</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .comments-container {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .comment-input-container {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .comment-input {
+            flex: 1;
+            padding: 10px;
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            color: white;
+            border-radius: 4px;
+        }
+
+        .comment-submit {
+            padding: 10px 20px;
+            background-color: #065fd4;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .comment-submit:hover {
+            background-color: #0a5bc4;
+        }
+
+        .sort-by {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .sort-dropdown {
+            display: none;
+            position: absolute;
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            z-index: 1;
+        }
+
+        .sort-dropdown button {
+            display: block;
+            color: white;
+            background: none;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .sort-dropdown button:hover {
+            background-color: #333;
+        }
+
+        .comment {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .comment img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+
+        .comment-body {
+            flex: 1;
+        }
+
+        .comment-body .name-time {
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .comment-body .text {
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="comments-container">
+        <!-- Comment Input Field -->
+        <div class="comment-input-container">
+            <input type="text" class="comment-input" id="commentInput" placeholder="Add a comment...">
+            <button class="comment-submit" id="commentSubmit">Post</button>
+        </div>
+
+        <div class="sort-by">
+            <button id="sortBtn">Sort by</button>
+            <div class="sort-dropdown" id="sortOptions">
+                <button onclick="sortComments('recent')">Recent</button>
+                <button onclick="sortComments('oldest')">Oldest</button>
+            </div>
+        </div>
+        <div id="commentsList"></div>
+    </div>
+    
+    <script>
+        const sortBtn = document.getElementById('sortBtn');
+        const sortOptions = document.getElementById('sortOptions');
+        const commentsList = document.getElementById('commentsList');
+        const commentInput = document.getElementById('commentInput');
+        const commentSubmit = document.getElementById('commentSubmit');
+        let commentsData = [];
+
+        // Get video ID from localStorage
+        const videoid = localStorage.getItem('videoId') || '68273d1ea677c5b7658f88e3';
+
+        sortBtn.addEventListener('click', () => {
+            sortOptions.style.display = sortOptions.style.display === 'block' ? 'none' : 'block';
+        });
+
+        const timeago = (createdAt) => {
+            const createdat = new Date(createdAt)
+            const currentTime = new Date()
+            const timediff = currentTime.getTime() - createdat.getTime()
+
+            const seconds = Math.floor(timediff / 1000)
+            const minutes = Math.floor(seconds / 60)
+            const hours = Math.floor(minutes / 60)
+            const days = Math.floor(hours / 24)
+            const months = Math.floor(days / 30)
+            const years = Math.floor(months / 12)
+
+            if (years > 0) return `${years} year${years > 1 ? 's' : ''} ago`
+            if (months > 0) return `${months} month${months > 1 ? 's' : ''} ago`
+            if (days > 0) return `${days} day${days > 1 ? 's' : ''} ago`
+            if (hours > 0) return `${hours} hour${hours > 1 ? 's' : ''} ago`
+            if (minutes > 0) return `${minutes} minute${minutes > 1 ? 's' : ''} ago`
+            return `${seconds} second${seconds > 1 ? 's' : ''} ago`
+        }
+
+        const renderComments = () => {
+            commentsList.innerHTML = ''
+            commentsData.forEach(comment => {
+                const commentEl = document.createElement('div');
+                commentEl.className = 'comment';
+                commentEl.innerHTML = `
+          <img src="${comment.avatar}" alt="avatar">
+          <div class="comment-body">
+            <div class="name-time">${comment.username} • ${timeago(comment.createdAt)}</div>
+            <div class="text">${comment.content}</div>
+          </div>
+        `;
+                commentsList.appendChild(commentEl);
+            });
+        }
+
+        const sortComments = (type) => {
+            if (type === 'recent') {
+                commentsData.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            } else {
+                commentsData.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+            }
+            renderComments();
+            sortOptions.style.display = 'none';
+        }
+
+        async function loadComments() {
+            try {
+                const res = await fetch(`https://localhost:8002/api/v1/comments/get-all-videocomments?videoid=${videoid}`, {
+                    method: "GET",
+                    credentials: "include"
+                });
+                const data = await res.json();
+                commentsData = data.data;
+                sortComments('recent'); // Default sort
+            } catch (error) {
+                console.error("Error loading comments:", error);
+            }
+        }
+
+        async function postComment() {
+            const comment = commentInput.value.trim();
+            if (!comment) return;
+
+            try {
+                const res = await fetch(`https://localhost:8002/api/v1/comments/post-comment?videoid=${videoid}&content=${encodeURIComponent(comment)}`, {
+                    method: "POST",
+                    credentials: "include"
+                });
+                
+                const data = await res.json();
+                if (data.statuscode === 200) {
+                    // Clear input and reload comments
+                    commentInput.value = '';
+                    await loadComments();
+                } else {
+                    alert("Failed to post comment: " + (data.message || "Unknown error"));
+                }
+            } catch (error) {
+                console.error("Error posting comment:", error);
+                alert("Failed to post comment. Please try again.");
+            }
+        }
+
+        // Event listeners
+        commentSubmit.addEventListener('click', postComment);
+        commentInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                postComment();
+            }
+        });
+
+        // Initial load
+        loadComments();
+    </script>
+</body>
+
+</html>

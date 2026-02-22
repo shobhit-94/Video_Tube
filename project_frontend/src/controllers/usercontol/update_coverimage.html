@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>update-coverimage</title>
+    <style>
+
+    </style>
+</head>
+
+<body>
+    <div class="update-coverimage">
+        <h2>Update the cover image</h2>
+        <form action="" id="update-coverimage-form">
+            <table style="border-spacing:15px">
+                <tr>
+                    <!-- yaha pe user.route ka update_cover_imgae me likha coveri
+                       image ki same speeling likhana yahape tabhi yaha se file waha pe zaegi 
+                       phir waha se cloudinary pe -->
+                    <td><label for="coverimage">Select COverimage:</label></td>
+                    <td><input type="file" name="coverimage" id="coverimage"></td>
+                </tr>
+            </table>
+            <button type="submit">Upload</button>
+        </form>
+    </div>
+    <script type="module">
+        const update_coverimage_form = document.getElementById('update-coverimage-form');
+        update_coverimage_form.addEventListener('submit', async (e) => {
+            e.preventDefault()
+            const coverimage = document.getElementById('coverimage').files[0];
+            var formdata = new FormData()
+            formdata.append('coverimage', coverimage)
+       
+
+        try {
+            var response = await fetch('https://localhost:8002/api/v1/users/update-coverimage', {
+                method: "POST",
+                body: formdata,
+                credentials:"include"
+            })
+        } catch (error) {
+            throw new Error(`${error?.message} :Something went wrong while fetching the api of updatecoverimage
+            from frontend`)
+        }
+
+        const data = await response.json()
+        if (data.statuscode !== 200) {
+            throw new Error(`${data.error}`)
+        }
+        else if (data.statuscode === 200) {
+            console.log("coverimage updated successfully ")
+            const dialog = document.createElement('div')
+            const p = document.createElement('p')
+            p.textContent = "updating coverimage please wait"
+            dialog.appendChild(p);
+            dialog.style.position = "fixed"
+            dialog.style.top = "50%"
+            dialog.style.left = "50%"
+            dialog.style.transform = 'translate(-50%,-50%)';
+            dialog.style.background = "white";
+            dialog.style.padding = "10px 20px";
+            dialog.style.border = "1px solid black";
+            // dialog.style.border-radius = "1px solid black";
+            dialog.style.borderRadius = "10px ";
+            //    jis CSS property me box-shadow,border-radius ho
+            //wah pe - hataker dono ko jod do or nect word ka
+            // pehla letter capital kerdo
+            // dialog.style.box-shadow="0 0 10px rgba(1, 1, 1, 0.2)";
+            dialog.style.boxShadow = "0 0 10px rgba(1, 1, 1, 0.2)";
+
+            document.body.appendChild(dialog)
+
+            setTimeout(() => {
+                dialog.remove()
+                window.location.href = '/src/controllers/usercontol/update_user_avatar.html'
+
+            }, 2000);
+
+        }
+    })
+
+    </script>
+</body>
+
+</html>

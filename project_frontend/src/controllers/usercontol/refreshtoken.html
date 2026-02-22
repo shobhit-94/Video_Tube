@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refresh token</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        #refreshtoken-btn {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #refreshtoken-btn:hover {
+            background-color: #3e8e41;
+        }
+
+        #confirm-prompt {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #f9f9f9;
+            padding: 10px 20px;
+            border: 1px solid black;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        #yes-btn,
+        #no-btn {
+            background-color: #4caf50;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 40px;
+        }
+
+        #yes-btn:hover,
+        #no-btn:hover {
+            background-color: #3e8e41
+        }
+    </style>
+</head>
+
+<body>
+    <button id="refreshtoken-btn">refreshtoken</button>
+    <div id="confirm-prompt">
+        <p>Do you really want to refresh the refresh token</p>
+        <button id="yes-btn">Yes</button>
+        <button id="no-btn">No</button>
+
+    </div>
+</body>
+<script type="module">
+    const resfreshtokenbtn = document.getElementById("refreshtoken-btn");
+    const confirmprompt = document.getElementById('confirm-prompt')
+    const yesbtn = document.getElementById('yes-btn')
+    const nobtn = document.getElementById('no-btn')
+    resfreshtokenbtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        confirmprompt.style.display = 'block'
+    })
+    try {
+        yesbtn.addEventListener('click', async (e) => {
+            e.preventDefault()
+            const response = await fetch("https://localhost:8002/api/v1/users/refresh-token", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                // body: JSON.stringify(payload),
+
+                credentials: "include",
+            });
+            const data = await response.json()
+            if (data.statuscode !== 200) {
+                throw new Error(`${data?.message} in frontend refreshtoken.html`)
+            }
+            else if (data.statuscode === 200) {
+
+
+                const refreshtoken = data.data.refreshtoken;
+                // Store the tokens in cookies
+                document.cookie = `refreshtoken=${refreshtoken}; path=/`;
+
+
+
+                const dialog = document.createElement('div')
+                const p = document.createElement('p');
+                p.textContent = "please wait refresh token is refreshing"
+                dialog.appendChild(p)
+                dialog.style.position = 'fixed';
+                dialog.style.top = '50%';
+                dialog.style.left = '50%';
+                dialog.style.transform = 'translate(-50%,-50%)';
+                dialog.style.background = 'white';
+                dialog.style.padding = '10px 20px ';
+                dialog.style.border = "1px solid black"
+                document.body.appendChild(dialog)
+
+
+                setTimeout(() => {
+                    dialog.remove();
+                    // alert('Logged out successfully')
+                    window.location.href = '/src/controllers/usercontol/login.html';
+                }, 2000);
+
+
+            }
+
+
+        })
+    } catch (error) {
+        throw new Error(`${error?.message}||Something went wrong while fething the refreshtoken api from frontend
+        `)
+    } finally {
+        confirmprompt.style.display = 'none'
+    }
+
+
+</script>
+
+</html>

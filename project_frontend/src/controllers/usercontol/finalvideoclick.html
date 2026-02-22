@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Video Player with Channel Info and Comments</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+        integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Main Layout */
+        body {
+            margin: 0;
+            background: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+        }
+        .content-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .left-content {
+            width: 70%;
+            padding: 20px;
+            overflow-y: scroll;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .left-content::-webkit-scrollbar {
+            display: none;
+        }
+        .right-content {
+            width: 30%;
+            background: #1a1a1a;
+            overflow-y: scroll;
+            padding: 10px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .right-content::-webkit-scrollbar {
+            display: none;
+        }
+        /* Video Player Styles */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            background: black;
+            margin-bottom: 20px;
+            aspect-ratio: 16/9;
+            overflow: hidden;
+        }
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: black;
+            transition: filter 0.3s ease; /* Smooth transition for blur effect */
+        }
+        /* For portrait videos (9:16) */
+        .video-wrapper.portrait video {
+            width: auto;
+            height: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            display: block;
+        }
+        .controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .video-wrapper:hover .controls {
+            opacity: 1;
+        }
+        .controls button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .controls button:hover {
+            color: #ccc;
+        }
+        /* Channel Info Styles */
+        .channel-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+        }
+        .channel-details {
+            flex-grow: 1;
+        }
+        .subscribe-button {
+            background-color: #333 !important;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        .subscribed-button {
+            background-color: #333 !important;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .bell-icon {
+            color: white;
+            font-size: 14px;
+        }
+        .video-stats {
+            display: flex;
+            gap: 10px;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .like-button,
+        .dislike-button {
+            background-color: #333;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            opacity: 0.5;
+        }
+        .active {
+            opacity: 1;
+            background-color: #555;
+        }
+        .like-button:hover,
+        .dislike-button:hover {
+            background-color: #444;
+        }
+        .channel-link {
+            color: #1e90ff;
+            text-decoration: none;
+            margin-left: 10px;
+        }
+        /* Comments Styles */
+        .comments-container {
+            margin-top: 30px;
+        }
+        .comment-input-container {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .comment-input {
+            flex: 1;
+            padding: 10px;
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            color: white;
+            border-radius: 4px;
+        }
+        .comment-submit {
+            padding: 10px 20px;
+            background-color: #065fd4;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .comment-submit:hover {
+            background-color: #0a5bc4;
+        }
+        .sort-by {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        .sort-dropdown {
+            display: none;
+            position: absolute;
+            background-color: #1e1e1e;
+            border: 1px solid #333;
+            z-index: 1;
+        }
+        .sort-dropdown button {
+            display: block;
+            color: white;
+            background: none;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+        }
+        .sort-dropdown button:hover {
+            background-color: #333;
+        }
+        .comment {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .comment img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+        .comment-body {
+            flex: 1;
+        }
+        .comment-body .name-time {
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        .comment-body .text {
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+        /* Right sidebar videos styles */
+        .sidebar-video-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 10px;
+        }
+        .sidebar-video-card {
+            display: flex;
+            background-color: #282828;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.2s;
+            width: 100%;
+            max-height: 120px;
+        }
+        .sidebar-video-card:hover {
+            transform: scale(1.03);
+        }
+        .sidebar-thumbnail {
+            width: 180px;
+            height: 100%;
+            object-fit: cover;
+        }
+        .sidebar-video-info {
+            padding: 8px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .sidebar-channel-section {
+            display: flex;
+            align-items: center;
+            margin-top: 5px;
+        }
+        .sidebar-channel-logo {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 8px;
+        }
+        .sidebar-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 3px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .sidebar-meta {
+            font-size: 12px;
+            color: #aaaaaa;
+        }
+        .sidebar-menu-icon {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            color: white;
+            z-index: 2;
+        }
+        .sidebar-dropdown-menu {
+            position: absolute;
+            bottom: 25px;
+            right: 5px;
+            background-color: #333;
+            border-radius: 5px;
+            display: none;
+            flex-direction: column;
+            z-index: 3;
+        }
+        .sidebar-dropdown-menu button {
+            background: none;
+            border: none;
+            color: white;
+            padding:陶器 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 12px;
+        }
+        .sidebar-dropdown-menu button:hover {
+            background-color: #444;
+        }
+        .sidebar-input-box {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            background-color: #222;
+            border-radius: 5px;
+            padding: 15px;
+            display: none;
+            flex-direction: column;
+            z-index: 999;
+            width: 250px;
+        }
+        .sidebar-input-box input {
+            margin-bottom: 10px;
+            padding: 8px;
+            font-size: 14px;
+            border: none;
+            border-radius: 4px;
+        }
+        .sidebar-input-box button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .sidebar-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            display: none;
+            z-index: 1000;
+        }
+        .sidebar-save-playlist-btn {
+            display: block;
+            margin: 15px auto;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        /* Video Quality Selector Styles */
+        .quality-selector {
+            position: relative;
+            display: inline-block;
+        }
+        .quality-button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .quality-dropdown {
+            display: none;
+            position: absolute;
+            bottom: 100%;
+            right: 0;
+            background-color: #333;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 8px 0;
+            z-index: 10;
+            min-width: 91px;
+        }
+        .quality-dropdown button {
+            display: block;
+            color: white;
+            background: none;
+            border: none;
+            padding: 8px 16px;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+        }
+        .quality-dropdown button:hover {
+            background-color: #444;
+        }
+        .quality-dropdown button.active {
+            background-color: #065fd4;
+        }
+        .quality-dropdown.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <!-- Left Content (Video, Channel Info, Comments) -->
+        <div class="left-content">
+            <!-- Video Player -->
+            <div class="video-wrapper" id="videoWrapper">
+                <video id="myVideo" controls>
+                    Your browser does not support HTML5 video.
+                </video>
+                <div class="controls">
+                    <div class="quality-selector">
+                        <button class="quality-button" id="qualityButton">
+                            <i class="fas fa-cog"></i> Quality
+                        </button>
+                        <div class="quality-dropdown" id="qualityDropdown">
+                            <button data-quality="auto" class="active">Auto</button>
+                            <button data-quality="144p">144p</button>
+                            <button data-quality="240p">240p</button>
+                            <button data-quality="360p">360p</button>
+                            <button data-quality="480p">480p</button>
+                            <button data-quality="720p">720p</button>
+                            <button data-quality="1080p">1080p</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Channel Info -->
+            <div class="top-bar">
+                <div class="channel-info">
+                    <img class="avatar" src="" alt="Avatar">
+                    <div class="channel-details">
+                        <div class="title">Channel title</div>
+                        <div class="fullname">Channel Name</div>
+                        <div class="subscribers-count">0 Subscribers</div>
+                        <div class="videos-count">0 Videos</div>
+                        <a class="channel-link" href="#" target="_blank"></a>
+                    </div>
+                    <div class="video-stats">
+                        <button class="like-button"><i class="fas fa-thumbs-up"></i> <span
+                                class="like-count">0</span></button>
+                        <button class="dislike-button"><i class="fas fa-thumbs-down"></i> <span
+                                class="dislike-count">0</span></button>
+                        <button class="subscribe-button">Subscribe</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Comments Section -->
+            <div class="comments-container">
+                <!-- Comment Input Field -->
+                <div class="comment-input-container">
+                    <input type="text" class="comment-input" id="commentInput" placeholder="Add a comment...">
+                    <button class="comment-submit" id="commentSubmit">Post</button>
+                </div>
+                <div class="sort-by">
+                    <button id="sortBtn">Sort by</button>
+                    <div class="sort-dropdown" id="sortOptions">
+                        <button onclick="sortComments('recent')">Recent</button>
+                        <button onclick="sortComments('oldest')">Oldest</button>
+                    </div>
+                </div>
+                <div id="commentsList"></div>
+            </div>
+        </div>
+        <!-- Right Content (Video Sidebar) -->
+        <div class="right-content">
+            <h3>Recommended Videos</h3>
+            <div class="sidebar-video-container" id="sidebarVideoContainer"></div>
+            <button class="sidebar-save-playlist-btn" onclick="openSidebarPlaylistModal()">Save Playlist</button>
+            <!-- Input Modal -->
+            <div class="sidebar-input-box" id="sidebarPlaylistInputBox">
+                <input type="text" id="sidebarPlaylistName" placeholder="Playlist Name" />
+                <input type="text" id="sidebarPlaylistDescription" placeholder="Playlist Description" />
+                <button onclick="submitSidebarPlaylist()">Create Playlist</button>
+            </div>
+            <!-- Toast -->
+            <div class="sidebar-toast" id="sidebarToastMessage">Playlist created successfully!</div>
+        </div>
+    </div>
+    <script>
+        // Video Player Script
+        const video = document.getElementById('myVideo');
+        const qualityButton = document.getElementById('qualityButton');
+        const qualityDropdown = document.getElementById('qualityDropdown');
+        const qualityOptions = document.querySelectorAll('#qualityDropdown button');
+        const wrapper = document.getElementById('videoWrapper');
+        const temp1 = localStorage.getItem(2);
+        const temp = JSON.parse(temp1);
+        const videoId = temp.videoid;
+        const channel_name = temp.channelname;
+        let title;
+
+        async function loadVideo() {
+            const res = await fetch(`https://localhost:8002/api/v1/videos/get-video-id?video_id=${videoId}`, {
+                method: "GET",
+                credentials: "include"
+            });
+            const data = await res.json();
+            video.src = data.data.videofile;
+            video.autoplay = true;
+            title = data.data.title;
+            let titleElement = document.querySelector('.title');
+            if (titleElement) {
+                titleElement.innerHTML = `<p>${data.data.title}</p>`;
+            }
+            video.onloadedmetadata = function () {
+                checkVideoAspectRatio();
+            };
+            await loadSidebarVideos(title);
+        }
+
+        function checkVideoAspectRatio() {
+            const videoWrapper = document.getElementById('videoWrapper');
+            if (video.videoWidth && video.videoHeight) {
+                const aspectRatio = video.videoWidth / video.videoHeight;
+                if (aspectRatio < 1) {
+                    video.classList.add('portrait');
+                } else {
+                    videoWrapper.classList.remove('portrait');
+                }
+            }
+        }
+
+        loadVideo();
+
+        async function loadChannelInfo() {
+            try {
+                const res = await fetch(`https://localhost:8002/api/v1/users/getuserchannelprofile?channel_name=${channel_name}`, {
+                    method: "GET",
+                    credentials: "include"
+                });
+                const data = await res.json();
+                if (data.statuscode !== 200) throw new Error(data.message || "Failed to load channel.");
+                const profile = data.data;
+                const channelId = profile.channelid;
+                document.querySelector(".avatar").src = profile.avatar;
+                document.querySelector(".fullname").textContent = profile.fullname;
+                document.querySelector(".subscribers-count").textContent = `${profile.subscriberscount} Subscribers`;
+                document.querySelector(".videos-count").textContent = `${profile.totalvideos} Videos`;
+                const link = document.querySelector(".channel-link");
+                link.href = profile.channelurl || "#";
+                link.textContent = profile.channelurl ? "Visit Website" : "";
+                const subscribeBtn = document.querySelector(".subscribe-button");
+                subscribeBtn.classList.remove("subscribe-button");
+                if (profile.issubscribed) {
+                    subscribeBtn.innerHTML = `Subscribed <i class="fas fa-bell bell-icon"></i>`;
+                    subscribeBtn.classList.add("subscribed-button");
+                } else {
+                    subscribeBtn.textContent = "Subscribe";
+                    subscribeBtn.classList.add("subscribe-button");
+                }
+                subscribeBtn.onclick = async () => {
+                    const res = await fetch(`https://localhost:8002/api/v1/subscrption/subscribed_done?channelid=${channelId}`, {
+                        method: "POST",
+                        credentials: "include"
+                    });
+                    const subData = await res.json();
+                    if (subData.statuscode === 200) {
+                        profile.issubscribed = !profile.issubscribed;
+                        if (profile.issubscribed) {
+                            subscribeBtn.innerHTML = `Subscribed <i class="fas fa-bell bell-icon"></i>`;
+                            subscribeBtn.classList.remove("subscribe-button");
+                            subscribeBtn.classList.add("subscribed-button");
+                        } else {
+                            subscribeBtn.textContent = "Subscribe";
+                            subscribeBtn.classList.remove("subscribed-button");
+                            subscribeBtn.classList.add("subscribe-button");
+                        }
+                        let count = profile.subscriberscount + (profile.issubscribed ? 1 : -1);
+                        profile.subscriberscount = count;
+                        document.querySelector(".subscribers-count").textContent = `${count} Subscribers`;
+                    } else {
+                        alert("Subscription update failed.");
+                    }
+                };
+            } catch (e) {
+                console.error("Channel load error:", e.message);
+            }
+        }
+
+        async function loadLikeDislikeState() {
+            try {
+                const res = await fetch(`https://localhost:8002/api/v1/videos/likedislikecount?videoid=${videoId}`, {
+                    method: "GET",
+                    credentials: "include"
+                });
+                const data = await res.json();
+                document.querySelector(".like-count").textContent = data.data.likecount;
+                document.querySelector(".dislike-count").textContent = data.data.dis_likecount;
+                const likeBtn = document.querySelector(".like-button");
+                const dislikeBtn = document.querySelector(".dislike-button");
+                likeBtn.classList.toggle("active", data.data.you_like === true);
+                dislikeBtn.classList.toggle("active", data.data.you_dislike === true);
+            } catch (err) {
+                console.error("Like/Dislike load error:", err.message);
+            }
+        }
+
+        async function likeVideo() {
+            const res = await fetch(`https://localhost:8002/api/v1/videos/likevideo?videoid=${videoId}`, {
+                method: "POST",
+                credentials: "include"
+            });
+            const data = await res.json();
+            await loadLikeDislikeState();
+        }
+
+        async function dislikeVideo() {
+            const res = await fetch(`https://localhost:8002/api/v1/videos/dislikevideo?videoid=${videoId}`, {
+                method: "POST",
+                credentials: "include"
+            });
+            const data = await res.json();
+            await loadLikeDislikeState();
+        }
+
+        // Comments Script
+        const sortBtn = document.getElementById('sortBtn');
+        const sortOptions = document.getElementById('sortOptions');
+        const commentsList = document.getElementById('commentsList');
+        const commentInput = document.getElementById('commentInput');
+        const commentSubmit = document.getElementById('commentSubmit');
+        let commentsData = [];
+        const videoid = localStorage.getItem('videoId') || '68273d1ea677c5b7658f88e3';
+
+        sortBtn.addEventListener('click', () => {
+            sortOptions.style.display = sortOptions.style.display === 'block' ? 'none' : 'block';
+        });
+
+        const timeago = (createdAt) => {
+            const createdat = new Date(createdAt);
+            const currentTime = new Date();
+            const timediff = currentTime.getTime() - createdat.getTime();
+            const seconds = Math.floor(timediff / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const hours = Math.floor(minutes / 60);
+            const days = Math.floor(hours / 24);
+            const months = Math.floor(days / 30);
+            const years = Math.floor(months / 12);
+            if (years > 0) return `${years} year${years > 1 ? 's' : ''} ago`;
+            if (months > 0) return `${months} month${months > 1 ? 's' : ''} ago`;
+            if (days > 0) return `${days} day${days > 1 ? 's' : ''} ago`;
+            if (hours > 0) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+            if (minutes > 0) return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+            return `${seconds} second${seconds > 1 ? 's' : ''} ago`;
+        };
+
+        const renderComments = () => {
+            commentsList.innerHTML = '';
+            commentsData.forEach(comment => {
+                const commentEl = document.createElement('div');
+                commentEl.className = 'comment';
+                commentEl.innerHTML = `
+                    <img src="${comment.avatar}" alt="avatar">
+                    <div class="comment-body">
+                        <div class="name-time">${comment.username} • ${timeago(comment.createdAt)}</div>
+                        <div class="text">${comment.content}</div>
+                    </div>
+                `;
+                commentsList.appendChild(commentEl);
+            });
+        };
+
+        const sortComments = (type) => {
+            if (type === 'recent') {
+                commentsData.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            } else {
+                commentsData.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+            }
+            renderComments();
+            sortOptions.style.display = 'none';
+        };
+
+        async function loadComments() {
+            try {
+                const res = await fetch(`https://localhost:8002/api/v1/comments/get-all-videocomments?videoid=${videoId}`, {
+                    method: "GET",
+                    credentials: "include"
+                });
+                const data = await res.json();
+                commentsData = data.data;
+                sortComments('recent');
+            } catch (error) {
+                console.error("Error loading comments:", error);
+            }
+        }
+
+        async function postComment() {
+            const comment = commentInput.value.trim();
+            if (!comment) return;
+            try {
+                const res = await fetch(`https://localhost:8002/api/v1/comments/post-comment?videoid=${videoId}&content=${encodeURIComponent(comment)}`, {
+                    method: "POST",
+                    credentials: "include"
+                });
+                const data = await res.json();
+                if (data.statuscode === 200) {
+                    commentInput.value = '';
+                    await loadComments();
+                } else {
+                    alert("Failed to post comment: " + (data.message || "Unknown error"));
+                }
+            } catch (error) {
+                console.error("Error posting comment:", error);
+                alert("Failed to post comment. Please try again.");
+            }
+        }
+
+        // Sidebar Videos Script
+        const sidebarVideoIds = [];
+
+        function openSidebarPlaylistModal() {
+            if (sidebarVideoIds.length === 0) {
+                showSidebarToast("Please add at least one video to the playlist.");
+                return;
+            }
+            document.getElementById("sidebarPlaylistInputBox").style.display = "flex";
+        }
+
+        async function loadSidebarVideos(title) {
+            try {
+                console.log("title in loadbar = ", title);
+                const words = title.split(" ");
+                const firstTwoWords = words.slice(0, 2).join(" ");
+                console.log("First two words:", firstTwoWords);
+                const response = await fetch(`https://localhost:8002/api/v1/users/searching?findtext=${title}`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                const data1 = await response.json();
+                if (data1.statuscode !== 200) throw new Error(data1?.message);
+                const container = document.getElementById('sidebarVideoContainer');
+                const timeago = (createdAt) => {
+                    const createdat = new Date(createdAt);
+                    const currentTime = new Date();
+                    const timediff = currentTime.getTime() - createdat.getTime();
+                    const seconds = Math.floor(timediff / 1000);
+                    const minutes = Math.floor(seconds / 60);
+                    const hours = Math.floor(minutes / 60);
+                    const days = Math.floor(hours / 24);
+                    const months = Math.floor(days / 30);
+                    const years = Math.floor(months / 12);
+                    let timeago;
+                    if (years > 0) {
+                        timeago = `${years} year${years > 1 ? 's' : ''} ago`;
+                    } else if (months > 0) {
+                        timeago = `${months} month${months > 1 ? 's' : ''} ago`;
+                    } else if (days > 0) {
+                        timeago = `${days} day${days > 1 ? 's' : ''} ago`;
+                    } else if (hours > 0) {
+                        timeago = `${hours} hour${hours > 1 ? 's' : ''} ago`;
+                    } else if (minutes > 0) {
+                        timeago = `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+                    } else if (seconds > 0) {
+                        timeago = `${seconds} second${seconds > 1 ? 's' : ''} ago`;
+                    }
+                    return timeago;
+                };
+                const videos = data1.data.videos;
+                videos.forEach(video => {
+                    const card = document.createElement('div');
+                    card.className = 'sidebar-video-card';
+                    const channelname = video.channelname;
+                    card.innerHTML = `
+                        <div class="sidebar-menu-icon" onclick="toggleSidebarMenu(this)">⋮</div>
+                        <div class="sidebar-dropdown-menu">
+                            <button onclick='addToSidebarPlaylist("${video._id}", this)'>Add to Playlist</button>
+                            <button onclick='addToSidebarWatchLater("${video._id}", this)'>Add to Watch Later</button>
+                        </div>
+                        <img src="${video.thumbnail}" onclick="window.parent.handlefinalvideoclick('/src/controllers/usercontol/finalvideoclick.html','${channelname}' ,'${video._id}')" alt="Thumbnail" class="sidebar-thumbnail" />
+                        <div class="sidebar-video-info">
+                            <div class="sidebar-title">${video.title}</div>
+                            <div class="sidebar-meta">${video.duration} • ${video.views} views • ${timeago(video.createdAt)}</div>
+                            <div class="sidebar-channel-section">
+                                <img src="${video.channelavtar || 'default-logo.png'}" alt="Channel Logo" class="sidebar-channel-logo" />
+                                <div><a href="#" class="sidebar-meta" onclick="window.parent.handleviewchannelprofile('/src/controllers/usercontol/finalchannelprofile.html','${channelname}')">${video.channelname || 'Unknown Channel'}</a></div>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (err) {
+                console.error("Error fetching sidebar videos:", err.message);
+            }
+        }
+
+        function toggleSidebarMenu(icon) {
+            const menu = icon.nextElementSibling;
+            menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function addToSidebarPlaylist(id, button) {
+            if (!sidebarVideoIds.includes(id)) {
+                sidebarVideoIds.push(id);
+                showSidebarToast("Video added to playlist");
+            } else {
+                showSidebarToast("Video already added");
+            }
+            button.parentElement.style.display = 'none';
+        }
+
+        async function addToSidebarWatchLater(videoId, button) {
+            try {
+                const response = await fetch(`https://localhost:8002/api/v1/users/pushinto_watchhistory?videoid=${videoId}`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                const data1 = await response.json();
+                if (data1.statuscode !== 200) {
+                    throw new Error(data1?.message);
+                }
+                if (data1.data === true) {
+                    showSidebarToast("Video added to watch later");
+                } else if (data1.data === false) {
+                    showSidebarToast("Video removed from watch later");
+                }
+            } catch (error) {
+                console.error("Failed to add to watch later:", error.message);
+                showSidebarToast("Failed to add video");
+            }
+            button.parentElement.style.display = 'none';
+        }
+
+        function showSidebarToast(message) {
+            const toast = document.getElementById('sidebarToastMessage');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Quality selector functionality with blur effect
+        qualityButton.addEventListener('click', () => {
+            qualityDropdown.classList.toggle('show');
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!qualityButton.contains(event.target) && !qualityDropdown.contains(event.target)) {
+                qualityDropdown.classList.remove('show');
+            }
+        });
+
+        qualityOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                qualityOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                const selectedQuality = option.getAttribute('data-quality');
+                
+                // Apply blur effect based on quality
+                let blurValue;
+                switch (selectedQuality) {
+                    case '144p':
+                        blurValue = '5px'; // Maximum blur
+                        break;
+                    case '240p':
+                        blurValue = '4px';
+                        break;
+                    case '360p':
+                        blurValue = '3px';
+                        break;
+                    case '480p':
+                        blurValue = '2px';
+                        break;
+                    case '720p':
+                        blurValue = '0px'; // Minimal blur
+                        break;
+                    case '1080p':
+                        blurValue = '0px'; // No blur
+                        break;
+                    case 'auto':
+                    default:
+                        blurValue = '0px'; // No blur for auto
+                        break;
+                }
+                video.style.filter = `blur(${blurValue})`;
+                console.log(`Selected video quality: ${selectedQuality}, Blur: ${blurValue}`);
+                
+                qualityDropdown.classList.remove('show');
+            });
+        });
+
+        // Event listeners
+        document.querySelector(".like-button").addEventListener("click", likeVideo);
+        document.querySelector(".dislike-button").addEventListener("click", dislikeVideo);
+        commentSubmit.addEventListener('click', postComment);
+        commentInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                postComment();
+            }
+        });
+
+        // Initial load
+        loadChannelInfo();
+        loadLikeDislikeState();
+        loadComments();
+    </script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update account details</title>
+    <style>
+
+    </style>
+</head>
+
+<body>
+
+    <div class="edit_details">
+        <form action="" id="edit_details_form">
+            <table style="border-spacing:15px">
+                <tr>
+                    <td><label for="email">Email:</label></td>
+                    <td><input type="text" id="email" name="email" onfocus="clearField(this)"></td>
+
+                </tr>
+                <tr>
+                    <td><label for="fullname">fullname:</label></td>
+                    <td><input type="text" id="fullname" name="fullname" onfocus="clearField(this)"></td>
+
+                </tr>
+            </table>
+            <button type="submit">Submit</button>
+        </form>
+
+    </div>
+
+    <script type="module">
+        try {
+
+
+            // previous username or email lene ke liye
+            const res = await fetch('https://localhost:8002/api/v1/users/get-current-user', {
+                method: "GET",
+                credentials: "include"
+            })
+            const resdata = await res.json()
+            const fullname = resdata.data.fullname
+            const email = resdata.data.email
+            document.getElementById('email').value = email
+            document.getElementById('fullname').value = fullname
+
+
+
+
+
+            const edit_details_form = document.getElementById('edit_details_form');
+            // const button=document.getElementById('submit-btn')
+            console.log('edit')
+            edit_details_form.addEventListener('submit', async (e) => {
+                e.preventDefault()
+                const email = document.getElementById('email').value
+                const fullname = document.getElementById('fullname').value
+                console.log(`email = ${email}`)
+                console.log(`fullname = ${fullname}`)
+                const payload = {
+                    email,
+                    fullname
+                }
+
+                try {
+                    var response = await fetch(`https://localhost:8002/api/v1/users/update-account-details`, {
+                        method: 'POST',
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify(payload),
+                        credentials: "include",
+                    })
+                } catch (error) {
+                    throw new Error(`${error?.message}||Something went wrong while fetching the update
+                    account details api`)
+                }
+                const data = await response.json()
+
+                if (data.statuscode !== 200) {
+                    throw new Error(`${data?.error}||Something went wrong in getting response`)
+                }
+                else if (data.statuscode === 200) {
+                    console.log("details updated successfully ")
+                    const dialog = document.createElement('div')
+                    const p = document.createElement('p')
+                    p.textContent = "updating details please wait"
+                    dialog.appendChild(p);
+                    dialog.style.position = "fixed"
+                    dialog.style.top = "50%"
+                    dialog.style.left = "50%"
+                    dialog.style.transform = 'translate(-50%,-50%)';
+                    dialog.style.background = "white";
+                    dialog.style.padding = "10px 20px";
+                    dialog.style.border = "1px solid black";
+                    // dialog.style.border-radius = "1px solid black";
+                    dialog.style.borderRadius = "10px ";
+                    //    jis CSS property me box-shadow,border-radius ho
+                    //wah pe - hataker dono ko jod do or nect word ka
+                    // pehla letter capital kerdo
+                    // dialog.style.box-shadow="0 0 10px rgba(1, 1, 1, 0.2)";
+                    dialog.style.boxShadow = "0 0 10px rgba(1, 1, 1, 0.2)";
+
+                    document.body.appendChild(dialog)
+
+                    setTimeout(() => {
+                        dialog.remove()
+                        window.location.href = '/src/controllers/usercontol/updateaccountdetails.html'
+
+                    }, 2000);
+
+
+
+                }
+
+
+            })
+
+
+        } catch (error) {
+            throw new Error(`${error?.message}||somethig went wrong in updateccountdetails.js`)
+        }
+
+        window.clearField = function (field) {
+            field.value = '';
+        }
+        /*
+        {
+         The issue is that the clearField function is defined inside the script
+          tag, but it's not being exported or made available to the global scope.
+        
+        Since you're using a module script (type="module"), the clearField function 
+        is not automatically added to the global scope. Instead, you need to explicitly export it or attach it to the global scope.
+        
+        One way to fix this is to attach the clearField function to the global scope using 
+        the window object:
+        }*/
+    </script>
+</body>
+
+</html>

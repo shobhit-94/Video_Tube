@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Video Player</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .video-wrapper {
+      position: relative;
+      /* left: 10px; */
+      width: 80%;
+      max-width: 900px;
+      background: black;
+    }
+
+    video {
+      width: 100%;
+      display: block;
+      background: black;
+    }
+
+    .controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .video-wrapper:hover .controls {
+      opacity: 1;
+    }
+
+    .controls button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .controls button:hover {
+      color: #ccc;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="video-wrapper" id="videoWrapper">
+    <video id="myVideo" controls>
+      Your browser does not support HTML5 video.
+    </video>
+    <div class="controls">
+      <!-- <button id="playPause">⏯</button> -->
+      <!-- <button id="miniPlayer">🗗</button> -->
+      <!-- <button id="cinemaMode">🎬</button> -->
+      <!-- <button id="fullscreen">⛶</button> -->
+    </div>
+  </div>
+
+  <script>
+    const video = document.getElementById('myVideo');
+    const playPause = document.getElementById('playPause');
+    const fullscreenBtn = document.getElementById('fullscreen');
+    const miniPlayerBtn = document.getElementById('miniPlayer');
+    const cinemaModeBtn = document.getElementById('cinemaMode');
+    const wrapper = document.getElementById('videoWrapper');
+
+    async function loadVideo() {
+      const res = await fetch(`https://localhost:8002/api/v1/videos/get-video-id?video_id=68273d1ea677c5b7658f88e3`, {
+        method: "GET",
+        credentials: "include"
+      });
+      const data = await res.json();
+      video.src = data.data.videofile;
+      video.autoplay = true
+      console.log("video.src = ", video.src)
+    }
+
+    loadVideo();
+
+    // playPause.onclick = () => {
+    //   if (video.paused) {
+    //     video.play();
+    //   } else {
+    //     video.pause();
+    //   }
+    // };
+
+    // fullscreenBtn.onclick = () => {
+    //   if (!document.fullscreenElement) {
+    //     wrapper.requestFullscreen();
+    //   } else {
+    //     document.exitFullscreen();
+    //   }
+    // };
+
+    // miniPlayerBtn.onclick = () => {
+    //   if (document.pictureInPictureEnabled) {
+    //     video.requestPictureInPicture();
+    //   }
+    // };
+
+    // cinemaModeBtn.onclick = () => {
+    //   wrapper.classList.toggle("cinema");
+    //   document.body.style.background = wrapper.classList.contains("cinema") ? "#111" : "black";
+    // };
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sidebar with Top Bar</title>
+
+  <!-- Font Awesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #181818;
+      color: white;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background-color: #202020;
+      height: 100vh;
+      padding: 35px 10px 10px 29px;
+      box-sizing: border-box;
+      position: fixed;
+      top: 0;
+      left: 0;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar.hidden {
+      transform: translateX(-100%);
+    }
+
+    .toggle-btn {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 1000;
+      background-color: #202020;
+      color: white;
+      border: none;
+      padding: 10px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .sidebar h3 {
+      margin: 0 0 20px 15px;
+    }
+
+    .menu-btn {
+      display: flex;
+      align-items: center;
+      padding: 10px 15px;
+      margin: 5px 0;
+      background: none;
+      border: none;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .menu-btn i {
+      margin-right: 12px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .menu-btn:hover {
+      background-color: #383838;
+    }
+
+    .subscriptions {
+      margin-top: 20px;
+      border-top: 1px solid #333;
+      padding-top: 10px;
+    }
+
+    .subscription-item {
+      display: flex;
+      align-items: center;
+      padding: 8px 15px;
+    }
+
+    .subscription-item img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      margin-right: 10px;
+    }
+
+    /* Top bar */
+    .top-bar {
+      height: 60px;
+      background-color: #202020;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      margin-left: 250px;
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 250px;
+      z-index: 999;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .search-container {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .search-container input {
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 20px 0 0 20px;
+      background-color: #121212;
+      color: white;
+      outline: none;
+    }
+
+    .search-container button {
+      background-color: #333;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 0 20px 20px 0;
+      cursor: pointer;
+    }
+
+    .mic-btn {
+      margin-left: 10px;
+      background-color: #333;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 50%;
+      color: white;
+      cursor: pointer;
+    }
+
+    .right-icons {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .create-btn {
+      background-color: #333;
+      color: white;
+      border: none;
+      padding: 6px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+
+    .notification {
+      position: relative;
+      font-size: 20px;
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: -6px;
+      right: -10px;
+      background-color: red;
+      color: white;
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 50%;
+    }
+
+    .profile {
+      width: 32px;
+      height: 32px;
+      background-color: #e91e63;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .main-content {
+      margin-left: 250px;
+      margin-top: 60px;
+      padding: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Toggle Button -->
+  <button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <h3>YouTube</h3>
+    <button class="menu-btn"><i class="fas fa-home"></i> Home</button>
+    <button class="menu-btn"><i class="fas fa-bolt"></i> Shorts</button>
+    <button class="menu-btn"><i class="fas fa-layer-group"></i> Subscriptions</button>
+    <button class="menu-btn"><i class="fas fa-history"></i> History</button>
+    <button class="menu-btn"><i class="fas fa-list"></i> Playlists</button>
+    <button class="menu-btn"><i class="fas fa-video"></i> Your Videos</button>
+    <button class="menu-btn"><i class="fas fa-graduation-cap"></i> Your Courses</button>
+    <button class="menu-btn"><i class="fas fa-clock"></i> Watch Later</button>
+    <button class="menu-btn"><i class="fas fa-thumbs-up"></i> Liked Videos</button>
+
+    <div class="subscriptions" id="subscriptions">
+      <h4 style="margin-left:10px;">Subscriptions</h4>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="search-container">
+      <input type="text" placeholder="Search" />
+      <button><i class="fas fa-search"></i></button>
+      <button class="mic-btn"><i class="fas fa-microphone"></i></button>
+    </div>
+    <div class="right-icons">
+      <button class="create-btn"><i class="fas fa-plus"></i> Create</button>
+      <div class="notification">
+        <i class="fas fa-bell"></i>
+        <div class="notification-badge">9+</div>
+      </div>
+      <div class="profile">S</div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div id="defaultContent">
+      <h3>This is the sidebar of YouTube</h3>
+  
+      <!-- Your clickable links -->
+      <p><a href="#" onclick='loadPage("http:127.0.0.1:5500/src/controllers/usercontol/login.html")'>Click here to login</a></p>
+      <p><a href="#" onclick="loadPage('src/controllers/usercontol/register.html')">Click here to register</a></p>
+      <p><a href="#" onclick="loadPage('src/controllers/usercontol/changepassword.html')">Click here to change password</a></p>
+      <p><a href="#" onclick="loadPage('src/controllers/usercontol/logout.html')">Click here to logout</a></p>
+      <p><a href="#" onclick="loadPage('src/controllers/usercontol/refreshtoken.html')">Click here to refresh token</a></p>
+      <p><a href="#" onclick="loadPage('src/controllers/usercontol/update_account_details.html')">Click here to update account details</a></p>
+      <p><a href="#" onclick="loadPage('src/controllers/usercontol/update_avatar.html')">Click here to update avatar</a></p>
+      <p><a href="#" onclick="loadPage('src/controllers/usercontol/update_coverimage.html')">Click here to update cover image</a></p>
+      <p><a href="#" onclick="loadPage('src/controllers/usercontol/homepage.html')">Click here to get homepage</a></p>
+    </div>
+  
+    <div id="iframeContainer" style="display: none;">
+      <button onclick="goBack()" style="margin-bottom: 10px;">← Back</button>
+      <iframe id="pageIframe" src="" width="100%" height="700px" style="border: none;"></iframe>
+    </div>
+  </div>
+  
+  <!-- JS -->
+  <script>
+    function loadPage(url) {
+      // Show iframe and hide default content
+      document.getElementById('defaultContent').style.display = 'none';
+      document.getElementById('iframeContainer').style.display = 'block';
+  
+      // Load new page into iframe
+      document.getElementById('pageIframe').src = url;
+    }
+  
+    function goBack() {
+      // Hide iframe and show default content
+      document.getElementById('iframeContainer').style.display = 'none';
+      document.getElementById('pageIframe').src = '';
+      document.getElementById('defaultContent').style.display = 'block';
+    }
+  </script>
+  
+</body>
+
+</html>

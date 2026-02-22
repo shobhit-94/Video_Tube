@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Video</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Roboto', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .upload-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #121212;
+            border-radius: 8px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #fff;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="file"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            background-color: #222;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .upload-btn {
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .upload-btn:hover {
+            background-color: #cc0000;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #0f0f0f;
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 4px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 1000;
+            border-left: 4px solid #ff0000;
+        }
+
+        .file-input-container {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-button {
+            border: 1px dashed #333;
+            border-radius: 4px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            background-color: #222;
+            transition: all 0.3s;
+        }
+
+        .file-input-button:hover {
+            background-color: #333;
+            border-color: #555;
+        }
+
+        .file-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-name {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #aaa;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="upload-container">
+        <h1><i class="fas fa-upload"></i> Upload Video</h1>
+        <form id="uploadForm">
+            <div class="form-group">
+                <label for="title">Video Title</label>
+                <input type="text" id="title" name="title" required placeholder="Enter video title">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" placeholder="Enter video description"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="status">Visibility</label>
+                <select id="status" name="status" required>
+                    <option value="public">Public</option>
+                    <option value="private">Private</option>
+                    <option value="unlisted">Unlisted</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Video File</label>
+                <div class="file-input-container">
+                    <div class="file-input-button">
+                        <i class="fas fa-video" style="font-size: 24px; margin-bottom: 10px;"></i>
+                        <p>Click to select video file</p>
+                        <div id="videoFileName" class="file-name">No file selected</div>
+                    </div>
+                    <input type="file" id="videofile" name="videofile" class="file-input" accept="video/*" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Thumbnail</label>
+                <div class="file-input-container">
+                    <div class="file-input-button">
+                        <i class="fas fa-image" style="font-size: 24px; margin-bottom: 10px;"></i>
+                        <p>Click to select thumbnail image</p>
+                        <div id="thumbnailName" class="file-name">No file selected</div>
+                    </div>
+                    <input type="file" id="thumbnail" name="thumbnail" class="file-input" accept="image/*" required>
+                </div>
+            </div>
+
+            <button type="submit" class="upload-btn">
+                <i class="fas fa-cloud-upload-alt"></i> Upload Video
+            </button>
+
+            <div class="form-group" id="progressWrapper" style="display: none;">
+                <label>Upload Progress</label>
+                <div style="background-color: #333; border-radius: 4px; height: 20px; overflow: hidden;">
+                    <div id="progressBar"
+                        style="height: 100%; width: 0%; background-color: #ff0000; transition: width 0.4s;"></div>
+                </div>
+                <div id="progressText" style="text-align: right; font-size: 14px; margin-top: 4px;">0%</div>
+            </div>
+        </form>
+    </div>
+
+    <div id="notification" class="notification">
+        <i class="fas fa-check-circle"></i> Your video is published now
+    </div>
+
+    <!-- <script src=""></script> -->
+    <script>
+        // File name display handlers
+        document.getElementById('videofile').addEventListener('change', function (e) {
+            const fileName = e.target.files[0] ? e.target.files[0].name : 'No file selected';
+            document.getElementById('videoFileName').textContent = fileName;
+        });
+
+        document.getElementById('thumbnail').addEventListener('change', function (e) {
+            const fileName = e.target.files[0] ? e.target.files[0].name : 'No file selected';
+            document.getElementById('thumbnailName').textContent = fileName;
+        });
+
+        // document.getElementById('uploadForm').addEventListener('submit', async function (e) {
+        //     e.preventDefault();
+
+        //     const form = e.target;
+        //     const formData = new FormData(form);
+        //     const uploadBtn = form.querySelector('button[type="submit"]');
+
+        //     // Step 1: Generate uploadId and append to form data
+        //     const uploadId = 123;
+        //     formData.append("uploadId", uploadId); // send to backend so it knows what ID to use
+
+        //     // Step 2: Show progress bar
+        //     document.getElementById('progressWrapper').style.display = 'block';
+
+        //     // Step 3: Start polling progress
+        //     const pollProgress = setInterval(async () => {
+        //         try {
+        //             const uploadId = 123;
+        //             const res = await fetch(`https://localhost:8002/api/v1/videos/liveprogress?uploadid=123`,
+        //                 {
+        //                     method: 'GET',
+        //                     credentials: 'include',
+        //                 });
+        //             const data = await res.json();
+        //             const percent = data.progress;
+        //             console.log("percent is frontend", percent)
+        //             document.getElementById('progressBar').style.width = percent + '%';
+        //             document.getElementById('progressText').textContent = percent + '%';
+
+        //             if (percent >= 100) clearInterval(pollProgress);
+        //         } catch (err) {
+        //             console.error('Polling error:', err);
+        //         }
+        //     }, 500);
+
+        //     uploadBtn.disabled = true;
+        //     uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+
+        //     try {
+        //         const response = await fetch('https://localhost:8002/api/v1/videos/upload-video', {
+        //             method: 'POST',
+        //             credentials: 'include',
+        //             body: formData
+        //         });
+
+        //         const data = await response.json();
+
+        //         if (data.statuscode !== 200) {
+        //             throw new Error(data.message || 'Error occurred while uploading video');
+        //         }
+
+        //         document.getElementById('notification').style.display = 'block';
+        //         loadPage("./myvideos.html");
+
+        //         form.reset();
+        //         document.getElementById('videoFileName').textContent = 'No file selected';
+        //         document.getElementById('thumbnailName').textContent = 'No file selected';
+
+        //         setTimeout(() => {
+        //             document.getElementById('notification').style.display = 'none';
+        //         }, 2000);
+
+        //     } catch (error) {
+        //         alert(error.message);
+        //         console.error('Upload error:', error);
+        //     } finally {
+        //         clearInterval(pollProgress); // stop polling
+        //         uploadBtn.disabled = false;
+        //         uploadBtn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Upload Video';
+        //     }
+        // });
+
+        document.getElementById('uploadForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const form = e.target;
+            const formData = new FormData(form);
+            const uploadBtn = form.querySelector('button[type="submit"]');
+
+            // Generate a unique uploadId
+            // const uploadId = Date.now(); // Better than hardcoded 123
+            const uploadId = `${Date.now()}-${Math.random().toString(36).substring(2, 10)}`;
+
+            formData.append("uploadId", uploadId);
+
+            // Show progress bar
+            document.getElementById('progressWrapper').style.display = 'block';
+               
+            // Start polling progress
+            const pollProgress = setInterval(async () => {
+                try {
+                    // Fix 2: Use the same uploadId variable and correct query parameter name
+                    const res = await fetch(`https://localhost:8002/api/v1/videos/liveprogress?uploadid=${uploadId}`, {
+                        method: 'GET',
+                        credentials: 'include',
+                    });
+
+                    if (!res.ok) throw new Error('Failed to fetch progress');
+                     console.log("live progress calling")
+                    const data = await res.json();
+                    const percent = data.data.progress; // Adjusted to match your apiresponse structure
+
+                    console.log("percent is frontend", percent);
+                    document.getElementById('progressBar').style.width = percent + '%';
+                    document.getElementById('progressText').textContent = percent + '%';
+
+                    if (percent >= 100) clearInterval(pollProgress);
+                } catch (err) {
+                    console.error('Polling error:', err);
+                    clearInterval(pollProgress);
+                }
+            }, 500);
+
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+
+            try {
+                const response = await fetch('https://localhost:8002/api/v1/videos/upload-video', {
+                    method: 'POST',
+                    credentials: 'include',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.statuscode !== 200) {
+                    throw new Error(data.message || 'Error occurred while uploading video');
+                }
+
+                document.getElementById('notification').style.display = 'block';
+                
+
+                form.reset();
+                document.getElementById('videoFileName').textContent = 'No file selected';
+                document.getElementById('thumbnailName').textContent = 'No file selected';
+
+                setTimeout(() => {
+                    document.getElementById('notification').style.display = 'none';
+                }, 3000);
+                loadPage("./myvideos.html");
+
+            } catch (error) {
+                alert(error.message);
+                console.error('Upload error:', error);
+            } finally {
+                clearInterval(pollProgress);
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> Upload Video';
+            }
+        }); function loadPage(url) {
+            setTimeout(() => {
+                // If you're using iframe:
+                // document.getElementById('pageIframe').src = url;
+
+                // For full page navigation:
+                window.location.href = url;
+            }, 2000); // 2000 milliseconds = 2 seconds
+        }
+        ;
+
+
+    </script>
+</body>
+
+</html>

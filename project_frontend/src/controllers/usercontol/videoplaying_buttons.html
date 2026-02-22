@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            /* position: relative; */
+            font-family: Arial, sans-serif;
+            background-color: rgb(36, 35, 35);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 10vh;
+            width: 14vw;
+            overflow: visible;
+            /* Prevents unwanted scrolling */
+        }
+
+        .youtube-buttons {
+            position: relative;
+            display: flex;
+            transform: translateY(-57px);
+            margin-bottom: auto;
+            gap: 1.2rem;
+            flex-wrap: nowrap;
+            /* Prevents elements from wrapping */
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: #222;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s ease, transform 0.2s ease;
+            white-space: nowrap;
+            /* Prevents text from wrapping */
+        }
+
+        .btn:hover {
+            background-color: #1f1e1e;
+            /* transform: scale(1.05); */
+            /* Slight zoom effect on hover */
+        }
+
+        .btn i {
+            font-size: 1.2rem;
+        }
+
+        .title {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            /* background-color: yellow; */
+            width: 120px;
+            color: white;
+            /* display: inline-block; */
+            /* height: 48px; */
+            height: fit-content;
+        }
+
+        .title span:nth-child(2) {
+            /* Add styles here */
+            color: grey;
+            font-size: 14px;
+        }
+
+        .avatar {
+            width: 60px;
+            /* width: fit-content; */
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid #0f0f0f;
+            /* position: relative; */
+        }
+
+        .intro-section {
+            width: fit-content;
+            height: fit-content;
+            position: relative;
+            left: -500px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            align-items: center;
+
+            /* display: inline-block; */
+        }
+
+        .subscribe-button {
+            background-color: #272727;
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-family: Arial, sans-serif;
+            transition: background-color 0.3s;
+        }
+
+        /* Bell icon styling */
+        .bell-icon {
+            font-size: 16px;
+            margin-right: 5px;
+        }
+
+        /* Down arrow styling */
+        .arrow-down {
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        /* Hover effect */
+        .subscribe-button:hover {
+            background-color: #3d3d3d;
+        }
+
+        /* Button click effect */
+        .subscribe-button:active {
+            background-color: #5a5a5a;
+        }
+
+
+        @media screen and (max-width: 600px) {
+            .youtube-buttons {
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+        }
+    </style>
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+
+</head>
+
+
+<body>
+    <div class="intro-section">
+        <img src="" alt="" class="avatar">
+        <div class="title">
+            <span></span>
+            <span></span>
+        </div>
+        <button type="submit" class="subscribe-button">
+            <span class="bell-icon"></span>
+            <!-- <span class="arrow-down">▼</span> -->
+        </button>
+
+        <!-- <img src="" alt="" class="cover-image"> -->
+
+    </div>
+
+    <div class="youtube-buttons">
+
+
+        <button class="btn like"><img width="24" height="24"
+                src="https://img.icons8.com/material-outlined/48/FFFFFF/facebook-like--v1.png"
+                alt="facebook-like--v1" /> <span></span></button>
+        <button class="btn dislike"><img width="24" height="24"
+                src="https://img.icons8.com/material-sharp/24/FFFFFF/thumbs-down.png" alt="thumbs-down" />
+            <span></span></button>
+        <button class="btn share"><img width="24" height="24"
+                src="https://img.icons8.com/material-outlined/48/FFFFFF/share-3.png" alt="share-3" /> Share</button>
+        <button class="btn download"><img width="22" height="22"
+                src="https://img.icons8.com/ios/50/FFFFFF/downloading-updates.png" alt="downloading-updates" /></i>
+            Download</button>
+        <button class="btn save"><img width="24" height="24" src="https://img.icons8.com/ios/50/FFFFFF/save.png"
+                alt="save" /> Save</button>
+
+    </div>
+
+
+    <script type="module">
+        const videoData = JSON.parse(localStorage.getItem('videoData'));
+        console.log(videoData)
+        let channelid
+        //automatically fetching initials title,avatar,sy=ubscribers,subscribed or not
+        {
+            const response = await fetch(`https://localhost:8002/api/v1/videos/get-video-id?video_id=${videoData._id}`, {
+                method: "GET",
+                credentials: 'include'
+            })
+            const data = await response.json();
+            if (data.statuscode !== 200) {
+                throw new Error(401, data?.message || "Something went wrong while fetching the   api for loading the initials title,avatar,sy=ubscribers,subscribed or not")
+
+            }
+            else if (data.statuscode === 200) {
+                channelid=data.data.channelid;
+                console.log("channelid = ",channelid)
+                console.log("first = ", data.data)                                                                                                                                      
+                document.getElementsByClassName('title')[0].children[0].
+                    textContent = `${data.data.title}`
+
+                document.getElementsByClassName('title')[0].children[1].
+                    textContent = `${data.data.subscribercount} subscribers `
+
+                const avatarelement = document.getElementsByClassName('avatar')[0];
+                avatarelement.src = data.data.avatar;
+                const sub_btn = document.getElementsByClassName('subscribe-button')[0]
+                // textContent = data.data.issubscribed ? 'Unsubcribe' : 'Subscribed'
+                if (data.data.issubscribed)
+                // sub_btn.children[0].textContent = `Unsubscribe&nbsp;🔔`;
+                //  append child kerke hi chalega 
+                {
+                    console.log("hello mai idher hu")
+                    sub_btn.children[0].textContent = 'Unsubscribe';
+                    const bellIcon = document.createElement('span');
+                    bellIcon.innerHTML = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;🔔';
+                    sub_btn.children[0].appendChild(bellIcon)
+                    if (!sub_btn.children[1]) {
+                        const arrow = document.createElement('span')
+                        arrow.className = 'arrow-down'
+                        arrow.textContent = '▼'
+                        // sub_btn.removeChild(sub_btn.children[1]);
+                        sub_btn.appendChild(arrow)
+                    }
+                }
+                else {
+                    sub_btn.children[0].textContent = 'Subscribe'
+                    if (sub_btn.children[1]) {
+                        sub_btn.removeChild(sub_btn.children[1]);
+                    }
+                }
+            }
+        }
+        //For subscription
+        const subscribe_btn = document.getElementsByClassName('subscribe-button')[0]
+        subscribe_btn.addEventListener('click', async (e) => {
+            const response1 = await fetch(`https://localhost:8002/api/v1/subscrption/subscribed_done?channelid=${channelid}`, {
+                method: 'POST',
+                credentials: 'include'
+            })
+            const data1 = await response1.json();
+            if (data1.statuscode !== 200) {
+                throw new Error(401, data1?.message || "Something went wrong while getting response from subscribe-btn")
+            }
+            else if (data1.statuscode === 200) {
+                console.log("button fetched")
+                window.location.reload();
+
+            }
+
+        })
+        //automatically fetching  inintais like and dislike 
+        const response = await fetch(`https://localhost:8002/api/v1/videos/likedislikecount?videoid=${videoData._id}`, {
+            method: "GET",
+            credentials: 'include'
+        })
+        // console.log("hello")
+        const data = await response.json();
+        if (data.statuscode !== 200) {
+            throw new Error(401, data?.message || "Something went wrong while fetching the likedislike count  api for loading the initials like and dislike")
+
+        }
+        else if (data.statuscode === 200) {
+
+
+            console.log("hello")
+            document.getElementsByClassName('btn like')[0].children[1].
+                textContent = `${data.data.likecount}`;
+            document.getElementsByClassName('btn dislike')[0].children[1].
+                textContent = `${data.data.dis_likecountt}`;
+
+
+        }
+
+        const btn_like = document.getElementsByClassName('btn like')[0];
+        btn_like.addEventListener('click', async (e) => {
+            console.log('Button clicked!');
+            // const videoData = JSON.parse(localStorage.getItem('videoData'));
+            console.log("id = ", videoData._id)
+            const response = await fetch(`https://localhost:8002/api/v1/videos/likevideo?videoid=${videoData._id}`, {
+                method: "POST",
+                credentials: 'include'
+            })
+            const data = await response.json();
+            if (data.statuscode !== 200) {
+                throw new Error(401, data?.message || "Something went wrong while fetching the https://localhost:8002/api/v1/videos/likevideo?videoid=${videoData._id} api")
+
+            }
+            else if (data.statuscode === 200) {
+                // const data = data.data
+                console.log(data.data)
+                // console.log(data.data)
+
+                const span_like = document.getElementsByClassName('btn like')[0].children[1];
+                span_like.textContent = `${data.data.likecount}`
+
+                document.getElementsByClassName('btn dislike')[0].children[1].
+                    textContent = `${data.data.dislikecount}`;
+
+            }
+        })
+
+        const btn_dislike = document.getElementsByClassName('btn dislike')[0]
+        btn_dislike.addEventListener('click', async (e) => {
+            console.log("dislikedbutton")
+            const response = await fetch(`https://localhost:8002/api/v1/videos/dislikevideo?videoid=${videoData._id}`, {
+                method: "POST",
+                credentials: 'include'
+            })
+            const data = await response.json();
+            if (data.statuscode !== 200) {
+                throw new Error(401, data?.message || "Something went wrong while fetching the dislike api")
+
+            }
+            else if (data.statuscode === 200) {
+                const span_dislike = document.getElementsByClassName('btn dislike')[0].children[1]
+                span_dislike.textContent = `${data.data.dislikecount}`
+
+                document.getElementsByClassName('btn like')[0].children[1].
+                    textContent = `${data.data.likecount}`;
+            }
+
+        })
+    </script>
+</body>
+
+</html>

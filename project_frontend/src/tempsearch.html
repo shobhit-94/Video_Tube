@@ -1,0 +1,75 @@
+<!-- search.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Search</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Roboto', Arial, sans-serif;
+      background-color: #0f0f0f;
+      color: #f1f1f1;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .search-container {
+      display: flex;
+      max-width: 600px;
+      background-color: #121212;
+      border: 1px solid #303030;
+      border-radius: 40px;
+      overflow: hidden;
+    }
+
+    .search-container input {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      background-color: transparent;
+      color: #f1f1f1;
+    }
+
+    .search-container button {
+      background: #222222;
+      border: none;
+      padding: 10px 20px;
+      cursor: pointer;
+      color: #f1f1f1;
+      transition: background 0.3s;
+    }
+
+    .search-container button:hover {
+      background: #333333;
+    }
+  </style>
+</head>
+<body>
+  <div class="search-container">
+    <input type="text" id="searchInput" placeholder="Search..." />
+    <button id="searchButton"><i class="fas fa-search"></i></button>
+    <button class="mic-btn"><i class="fas fa-microphone"></i></button>
+  </div>
+
+  <script>
+    document.getElementById('searchButton').addEventListener('click', redirectToResults);
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') redirectToResults();
+    });
+
+    function redirectToResults() {
+      const searchTerm = document.getElementById('searchInput').value.trim();
+      if (!searchTerm) return;
+      window.location.href = `/src/controllers/usercontol/searchresult.html?query=${encodeURIComponent(searchTerm)}`;
+    }
+  </script>
+</body>
+</html>

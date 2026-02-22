@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Comments Section</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #0f0f0f;
+      color: #fff;
+      margin: 20px;
+    }
+
+    .comment-section {
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .comment-box {
+      display: flex;
+      margin-bottom: 20px;
+      /* background-color: red; */
+    }
+
+    .profile-pic {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 12px;
+      background-color: #888;
+    }
+
+    .profile-pic img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .comment-content {
+      flex: 1;
+    }
+
+    .username {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .timestamp {
+      color: #aaa;
+      font-size: 12px;
+      margin-left: 6px;
+    }
+
+    .text {
+      margin: 4px 0 8px 0;
+      font-size: 15px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      color: #aaa;
+      /* background-color: red; */
+      width: fit-content;
+    }
+
+    .actions span {
+      cursor: pointer;
+    }
+
+    .replies {
+      margin-left: 52px;
+      color: #3ea6ff;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .add-comment {
+      display: flex;
+      margin-bottom: 30px;
+    }
+
+    .add-comment input {
+      flex: 1;
+      background: #121212;
+      border: none;
+      color: #fff;
+      padding: 10px;
+      border-radius: 20px;
+    }
+
+    .add-comment input::placeholder {
+      color: #888;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="comment-section">
+    <div class="add-comment">
+      <div class="profile-pic"></div>
+      <input type="text" placeholder="Add a comment...">
+    </div>
+
+    <div class="comment-box">
+      <!-- <div class="profile-pic"></div>
+      <div class="comment-content">
+
+        <span class="username">Username123</span>
+        <span class="timestamp">2 hours ago</span>
+
+        <div class="text">
+          This is a sample comment. Beautifully crafted and readable.
+        </div>
+        <div class="actions">
+          <span>👍 42</span>
+          <span>Reply</span>
+          <div class="replies">2 replies</div>
+        </div>
+
+      </div> -->
+    </div>
+
+    <div class="comment-box">
+      <!-- <div class="profile-pic"></div>
+      <div class="comment-content">
+
+        <span class="username">AnotherUser</span>
+        <span class="timestamp">5 hours ago</span>
+
+        <div class="text">
+          This is another example comment with a different style.
+        </div>
+        <div class="actions">
+          <span class="comment-likes">👍 10</span>
+          <span>Reply</span>
+          <div class="replies">4 replies</div>
+        </div>
+
+      </div> -->
+
+    </div>
+
+  </div>
+  <script type="module">
+    const videoData = JSON.parse(localStorage.getItem('videoData'));
+    console.log(videoData)
+    // const response=await fetch(`https://localhost:8002/api/v1/comments/get-all-videocomments?videoid=${videoData._id}`,{
+    const response = await fetch(`https://localhost:8002/api/v1/comments/get-all-videocomments?videoid=67c7f44c5a49807be30015d2`, {
+      method: 'GET',
+      credentials: "include"
+    })
+    const data = await response.json();
+    if (data.statuscode != 200) {
+      throw new Error(401, data?.message || "Something went wrong while fetchinf the comment api")
+    }
+    else if (data.statuscode === 200) {
+      console.log("data.data.totalreplycount = ", data.data.totalreplycount)
+      console.log("data.data.avatar = ", data.data.avatar[0])
+
+      const timeago = ( comment_time) => {
+        const video_card = document.createElement('div')
+        video_card.className = 'video-card'
+
+
+        const createdat = new Date( comment_time)
+        const currentTime = new Date()
+        const timediff = currentTime.getTime() - createdat.getTime()
+
+        const seconds = Math.floor(timediff / 1000)
+        const minutes = Math.floor(seconds / 60)
+        const hours = Math.floor(minutes / 60)
+        const days = Math.floor(hours / 24)
+        const months = Math.floor(days / 30)
+        const years = Math.floor(months / 12)
+
+        let timeago;
+        if (years > 0) {
+          timeago = `${years} year${years > 1 ? 's' : ''} ago`
+        } else if (months > 0) {
+          timeago = `${months} month${months > 1 ? 's' : ''} ago`
+        } else if (days > 0) {
+          timeago = `${days} day${days > 1 ? 's' : ''} ago`
+        } else if (hours > 0) {
+          timeago = `${hours} hour${hours > 1 ? 's' : ''} ago`
+        }
+        else if (minutes > 0) {
+          timeago = `${minutes} minute${minutes > 1 ? 's' : ''} ago`
+        }
+        else if (seconds > 0) {
+          timeago = `${seconds} second${seconds > 1 ? 's' : ''} ago`
+        }
+        return timeago
+      }
+      for (let i = 0; i < data.data.totalreplycount; i++) {
+        {
+
+          /*
+                  const comment_box = document.createElement('div')
+                  comment_box.classList.add('comment-box')
+                  const profilepic = document.createElement('div')
+                  profilepic.classList.add('profile-pic')
+                  // const profilepic = document.getElementsByClassName('profile-pic')[i+1]
+                  const image = document.createElement('img')
+                  image.src = data.data.avatar[0]
+                  image.style.width = '40px'
+                  image.style.borderRadius = '100px'
+                  image.style.height = '40px'
+                  profilepic.append(image)
+                  comment_box.appendChild(profilepic)
+          
+                  document.getElementsByClassName('comment-section')[0].
+                    appendChild(comment_box)
+                  const comment_content = document.createElement('div')
+                  comment_content.classList.add('comment-content')
+          
+                  const username = document.createElement('span')
+                  username.classList.add('username')
+                  const timestamp = document.createElement('span')
+                  timestamp.classList.add('timestamp')
+                  
+                  const text = document.createElement('div')
+                  text.classList.add('text')
+          
+                  comment_content.appendChild(username)
+                  comment_content.appendChild(timestamp)
+                  comment_content.appendChild(text)
+          
+          
+                  
+                  const actions = document.createElement('div')
+                  actions.classList.add('actions')
+                  
+                  const comment_likes = document.createElement('span')
+                  comment_likes.classList.add('comment-likes')
+                  const reply=document.createElement('span')
+                  reply.textContent="Reply"
+                  const replies=document.createElement('div')
+                  replies.classList.add('replies')
+          
+                  actions.appendChild(comment_likes)
+                  actions.appendChild(reply)
+                  actions.appendChild(replies)
+          
+          
+                  comment_content.appendChild(actions)
+                  comment_box.appendChild(comment_content)
+          
+          */
+        }
+
+
+        const commentBoxContainer = document.getElementsByClassName('comment-section')[0]; // Replace with actual container
+        const username = data.data.username[i];
+        const timestamp = `${timeago(data.data[i].createdAt)}`;
+        const text = data.data.comments;
+        const likes = 30;
+        const source = data.data.avatar[i]
+        const newComment = document.createElement('div');
+        newComment.innerHTML = `
+  <div class="comment-box">
+    <div class="profile-pic">
+      <img src=${source} />
+    </div>
+    <div class="comment-content">
+      <span class="username">${username}</span>
+      <span class="timestamp">${timestamp}</span>
+      <div class="text">${text}</div>
+      <div class="actions">
+        <span class="comment-likes">${likes} likes</span>
+        <span>Reply</span>
+        <div class="replies"></div>
+      </div>
+    </div>
+  </div>
+`;
+        commentBoxContainer.appendChild(newComment.firstElementChild);
+      }
+    }
+  </script>
+</body>
+
+</html>

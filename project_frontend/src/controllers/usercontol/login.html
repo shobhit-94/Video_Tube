@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/src/css/login.css">
+    <title>Login</title>        
+    <style>
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .login_form {
+            background-color: #222;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            width: 400px;
+            max-width: 90%;
+        }
+        
+        .login_form h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        
+        .login_form label {
+            color: #fff;
+        }
+        
+        .login_form input {
+            background-color: #333;
+            color: #fff;
+            border: 1px solid #444;
+            padding: 8px;
+            border-radius: 4px;
+            width: 100%;
+        }
+        
+        .login_form button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .login_form button:hover {
+            background-color: #45a049;
+        }
+        
+        .login_form a {
+            color: #4CAF50;
+            text-decoration: none;
+        }
+        
+        .login_form a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Loading spinner */
+        .spinner {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .spinner-inner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Custom popup */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #333;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            text-align: center;
+        }
+        
+        .popup button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        
+        #captcha_display {
+            color: #000;
+        }
+    </style>
+</head>
+                    
+<body>
+    <div class="login_form">
+        <h2>Login</h2>
+        <form action="" id="login_form">
+            <table style="border-spacing: 20px;">
+                <tr>
+                    <td><label for="username">username:</label></td>
+                    <td><input type="text" id="username" name="username"></td>
+                </tr>
+
+                <tr>
+                    <td><label for="email">email:</label></td>
+                    <td><input type="email" id="email" name="email"></td>
+                </tr>
+                <tr>
+                    <td><label for="password">password:</label></td>
+                    <td><input type="password" id="password" name="password"></td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <label for="captcha_input">Enter the CAPTCHA:</label>
+                        <div id="captcha_display" style="font-weight:bold; font-size: 20px; letter-spacing: 3px; background-color: #f0f0f0; padding: 5px; width: 100px; text-align: center; user-select: none; margin: 10px 0;"></div>
+                        <input type="text" id="captcha_input" name="captcha_input" required style="width: 100px;">
+                        <button type="button" onclick="generateCaptcha()">Refresh CAPTCHA</button>
+                    </td>
+                </tr>
+            </table>
+            <center><button type="submit">Login</button></center>
+            <p><a href="/src/controllers/usercontol/register.html">New user? Registered here..</a></p>
+        </form>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="spinner" id="spinner">
+        <div class="spinner-inner"></div>
+    </div>
+
+    <!-- Custom Popup -->
+    <div class="popup" id="popup">
+        <div id="popup-message"></div>
+        <button onclick="hidePopup()">OK</button>
+    </div>
+
+    <script>
+        // Show loading spinner
+        function showSpinner() {
+            document.getElementById('spinner').style.display = 'flex';
+        }
+        
+        // Hide loading spinner
+        function hideSpinner() {
+            document.getElementById('spinner').style.display = 'none';
+        }
+        
+        // Show custom popup
+        function showPopup(message) {
+            document.getElementById('popup-message').textContent = message;
+            document.getElementById('popup').style.display = 'block';
+        }
+        
+        // Hide custom popup
+        function hidePopup() {
+            document.getElementById('popup').style.display = 'none';
+        }
+
+        // Redirect to homepage
+        function redirectToHomepage() {
+            window.location.href = "/src/controllers/usercontol/homepage.html";
+        }
+
+        // CAPTCHA functions
+        let captchaCode = "";
+
+        function generateCaptcha() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            captchaCode = "";
+            for (let i = 0; i < 5; i++) {
+                captchaCode += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById("captcha_display").textContent = captchaCode;
+        }
+
+        // Run on page load
+        window.onload = generateCaptcha;
+
+        try {
+            const login_form = document.getElementById('login_form')
+            console.log("login_form")
+            login_form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // Validate CAPTCHA first
+                const userCaptcha = document.getElementById("captcha_input").value.trim();
+                if (userCaptcha !== captchaCode) {
+                    showPopup("Incorrect CAPTCHA. Please try again.");
+                    generateCaptcha();
+                    return;
+                }
+                
+                showSpinner();
+                
+                const username = document.getElementById('username').value
+                const password = document.getElementById('password').value
+                const email = document.getElementById('email').value
+                console.log("username = ", username)
+                console.log("password = ", password)
+                console.log("email = ", email)
+
+                const payload = {
+                    username,
+                    password,
+                    email
+                }
+                
+                try {
+                    var response = await fetch('https://localhost:8002/api/v1/users/login', {
+                        method: 'POST',
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify(payload),
+                        credentials: "include",
+                    })
+
+                    const data = await response.json()
+                    if (data.statuscode !== 200) {
+                        throw new Error(data.message || `HTTP error! status: ${response.status}`)
+                    }
+                    if (data.statuscode === 200) {
+                        // Get the cookies from the response
+                        const accesstoken = data.data.accesstoken;
+                        const refreshtoken = data.data.refreshtoken;
+
+                        // Store the tokens in cookies
+                        document.cookie = `accesstoken=${accesstoken}; path=/ `;
+                        document.cookie = `refreshtoken=${refreshtoken}; path=/`;
+
+                        console.log(`User login successfully`)
+                        showPopup("Login Successful! Redirecting...");
+                        setTimeout(redirectToHomepage, 1500); // Redirect after 1.5 seconds
+                    } else {
+                        throw new Error(`${data?.message} Something went wrong with the response in login.js`)
+                    }
+                } catch (error) {
+                    showPopup(error.message || "Something went wrong while logging in");
+                    console.error(error);
+                } finally {
+                    hideSpinner();
+                    generateCaptcha(); // Generate new CAPTCHA after attempt
+                }
+            })
+        } catch (error) {
+            showPopup("Something went wrong in the login process");
+            console.error(error);
+        }
+    </script>
+</body>
+</html>

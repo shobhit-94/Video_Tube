@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscriptions</title>
+    <style>
+        body {
+            background-color: #0f0f0f;
+            color: white;
+            font-family: 'Roboto', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .subscriptions {
+            padding: 10px;
+            max-width: 300px;
+        }
+
+        .subscriptions h4 {
+            margin: 10px 0 15px 10px;
+            font-size: 16px;
+            color: #aaa;
+            text-transform: uppercase;
+        }
+
+        .channel-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .channel-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .channel-item:hover {
+            background-color: #272727;
+        }
+
+        .channel-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 12px;
+            object-fit: cover;
+        }
+
+        .channel-name {
+            flex-grow: 1;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: red;
+            margin-left: 8px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .show-more-btn {
+            color: #3ea6ff;
+            background: none;
+            border: none;
+            padding: 8px 10px;
+            margin-top: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            display: none;
+        }
+
+        .show-more-btn:hover {
+            background-color: #272727;
+            border-radius: 4px;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .hidden-channels {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="subscriptions" id="subscriptions">
+        <h4>Subscriptions</h4>
+        <ul class="channel-list" id="channelList"></ul>
+        <button class="show-more-btn" id="showMoreBtn">Show more</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const response = await fetch('https://localhost:8002/api/v1/subscrption/gettotalchannels', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+                const data1 = await response.json();
+
+                if (data1.statuscode !== 200) throw new Error(data1?.message);
+
+                const channelList = document.getElementById('channelList');
+                const showMoreBtn = document.getElementById('showMoreBtn');
+                const channels = data1.data;
+                const maxVisible = 5;
+
+                // Display channels with avatar images
+                channels.forEach((channel, index) => {
+                    const channelItem = document.createElement('li');
+                    channelItem.className = 'channel-item';
+                    if (index >= maxVisible) {
+                        channelItem.classList.add('hidden-channels');
+                    }
+                    // <div class="channel-name"   onclick="window.parent.handleviewchannelprofile('/src/controllers/usercontol/finalchannelprofile.html','${channel.channelname}')" >${channel.channelname || 'Unknown Channel'}</div>
+                       
+                    channelItem.innerHTML = `
+                        <img src="${channel.avatar || ''}" class="channel-avatar">
+                        <div class="channel-name">${channel.channelname || 'Unknown Channel'}</div>
+                        <div class="live-dot" title="Live now"></div>
+                        
+                    `;
+                    channelList.appendChild(channelItem);
+                });
+
+                // Show "Show more" button if more than maxVisible channels
+                if (channels.length > maxVisible) {
+                    showMoreBtn.style.display = 'block';
+                    
+                    showMoreBtn.addEventListener('click', function() {
+                        const hiddenItems = document.querySelectorAll('.hidden-channels');
+                        hiddenItems.forEach(item => {
+                            item.classList.remove('hidden-channels');
+                        });
+                        showMoreBtn.style.display = 'none';
+                    });
+                }
+
+            } catch (error) {
+                console.error('Error loading channels:', error);
+                const channelList = document.getElementById('channelList');
+                channelList.innerHTML = `<li style="color: #aaa; padding: 10px;">Unable to load subscriptions</li>`;
+            }
+        });
+    </script>
+</body>
+
+</html>
